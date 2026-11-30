@@ -187,8 +187,16 @@ function App() {
       />
     );
   } else {
-    content = <HomePage onNavigate={navigate} />;
-  }
+        content = (
+      <HomePage
+        tutorProfiles={tutorProfiles}
+        modules={modules}
+        slots={slots}
+        sessions={sessions}
+        assessments={assessments}
+        onNavigate={navigate}
+      />
+    );
 
   return (
     <div className="app">
