@@ -1,4 +1,4 @@
-# PeerTutor RP: starter template (v0.2)
+# PeerTutor RP: starter template (v2.0)
 
 This is the starting point for the team. It holds the React setup and the **comic-book design system**, with no features yet. Build your pages on top of it.
 
