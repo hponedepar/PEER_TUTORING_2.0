@@ -9,8 +9,8 @@ function CaDateManager({ assessments, modules, onAddAssessment, onDeleteAssessme
   const [error, setError] = useState("");
 
   // Validate and add a CA date
-  function handleSubmit(e) {
-    e.preventDefault();
+  function handleSubmit(event) {
+    event.preventDefault();
     const sameTitle = assessments.filter((a) => a.moduleCode === moduleCode && a.title === title);
 
     if (moduleCode === "" || title === "" || date === "") {
@@ -18,7 +18,7 @@ function CaDateManager({ assessments, modules, onAddAssessment, onDeleteAssessme
     } else if (sameTitle.length > 0) {
       setError(`${moduleCode} already has "${title}".`);
     } else {
-      onAddAssessment({ moduleCode: moduleCode, title: title, date: date });
+      onAddAssessment({ moduleCode, title, date });
       setError("");
       setModuleCode("");
       setTitle("");
@@ -30,14 +30,14 @@ function CaDateManager({ assessments, modules, onAddAssessment, onDeleteAssessme
     <section className="card">
       {/* Add CA date form */}
       <form onSubmit={handleSubmit}>
-        <select value={moduleCode} onChange={(e) => setModuleCode(e.target.value)}>
+        <select value={moduleCode} onChange={(event) => setModuleCode(event.target.value)}>
           <option value="">-- Module --</option>
           {modules.map((m) => (
             <option key={m.code} value={m.code}>{m.code}</option>
           ))}
         </select>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. CA1 Quiz" />
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. CA1 Quiz" />
+        <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         <button className="btn btn-primary">Add CA date</button>
         {error && <p className="error-text">{error}</p>}
       </form>

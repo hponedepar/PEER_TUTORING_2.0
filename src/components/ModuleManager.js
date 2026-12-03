@@ -8,8 +8,8 @@ function ModuleManager({ modules, onAddModule, onDeleteModule }) {
   const [error, setError] = useState("");
 
   // Validate and add a module
-  function handleSubmit(e) {
-    e.preventDefault();
+  function handleSubmit(event) {
+    event.preventDefault();
     const sameCode = modules.filter((m) => m.code === code);
 
     if (code.length !== 4 || name === "") {
@@ -17,7 +17,7 @@ function ModuleManager({ modules, onAddModule, onDeleteModule }) {
     } else if (sameCode.length > 0) {
       setError(`${code} is already in the list.`);
     } else {
-      onAddModule({ code: code, name: name });
+      onAddModule({ code, name });
       setError("");
       setCode("");
       setName("");
@@ -28,8 +28,8 @@ function ModuleManager({ modules, onAddModule, onDeleteModule }) {
     <section className="card">
       {/* Add module form */}
       <form onSubmit={handleSubmit}>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. C308" />
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Data Analytics" />
+        <input value={code} onChange={(event) => setCode(event.target.value)} placeholder="e.g. C308" />
+        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Data Analytics" />
         <button className="btn btn-primary">Add module</button>
         {error && <p className="error-text">{error}</p>}
       </form>

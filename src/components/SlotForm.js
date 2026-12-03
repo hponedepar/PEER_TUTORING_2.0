@@ -10,8 +10,8 @@ function SlotForm({ onAddSlot }) {
   const [error, setError] = useState("");
 
   // Validate and add a free time
-  function handleSubmit(e) {
-    e.preventDefault();
+  function handleSubmit(event) {
+    event.preventDefault();
 
     if (date === "" || startTime === "" || endTime === "") {
       setError("Please fill in the date, start and end time.");
@@ -20,7 +20,7 @@ function SlotForm({ onAddSlot }) {
     } else if (endTime <= startTime) {
       setError("End time must be after start time.");
     } else {
-      onAddSlot({ date: date, startTime: startTime, endTime: endTime });
+      onAddSlot({ date, startTime, endTime });
       setError("");
       setDate("");
       setStartTime("");
@@ -30,9 +30,9 @@ function SlotForm({ onAddSlot }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-      <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+      <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+      <input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} />
+      <input type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} />
       <button className="btn btn-primary">+ Add free time</button>
       {error && <p className="error-text">{error}</p>}
     </form>

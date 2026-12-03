@@ -346,7 +346,6 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
 .hero-text::before { top: -18px; border-width: 0 0 18px 18px; border-color: transparent transparent var(--ink) transparent; }
 .hero-text::after { top: -12px; left: 37px; border-width: 0 0 13px 13px; border-color: transparent transparent var(--sheet) transparent; }
 
-.hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
 /* starburst sticker */
 .hero-sticker {
@@ -665,33 +664,6 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
 .empty-state h3 { font-size: 1.35rem; }
 .empty-state p { color: var(--muted); max-width: 420px; margin: 0 auto 1rem; }
 
-/* ===================== Toast: speech bubble ===================== */
-.toast {
-  position: fixed;
-  bottom: 1.6rem;
-  right: 1.6rem;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.85rem 1rem 0.85rem 1.1rem;
-  background: var(--sheet);
-  color: var(--ink);
-  border: var(--line);
-  border-radius: 16px;
-  box-shadow: var(--pop);
-  max-width: 400px;
-  font-weight: 600;
-  animation: pop-in 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
-}
-
-.toast::before { content: "✓"; display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border: var(--line-thin); border-radius: 50%; background: var(--lime); font-weight: 800; }
-.toast-info::before { content: "i"; background: var(--sky); color: #fff; }
-.toast-error::before { content: "!"; background: var(--danger); color: #fff; }
-.toast-close { background: none; border: none; font-size: 1.3rem; line-height: 1; color: var(--muted); }
-
-@keyframes pop-in { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
-
 /* ===================== Messages / chat ===================== */
 .messages-layout { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items: start; }
 .conversation-list { list-style: none; margin: 0; padding: 0.4rem; }
@@ -885,7 +857,6 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
   .calendar-grid { gap: 3px; }
   .calendar-cell { min-height: 56px; border-radius: 6px; }
   .event-chip { font-size: 0; height: 6px; padding: 0; }
-  .toast { left: 1rem; right: 1rem; max-width: none; }
 }
 
 /* ===================== Tutor dashboard: bigger, easier-to-read text ===================== */

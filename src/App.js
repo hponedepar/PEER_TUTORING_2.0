@@ -3,9 +3,7 @@ import { useState } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
-
 import HomePage from "./pages/HomePage";
-import StyleGuidePage from "./pages/StyleGuidePage";
 import TutorDashboardPage from "./pages/TutorDashboardPage";
 import AdminPage from "./pages/AdminPage";
 
@@ -37,7 +35,6 @@ function App() {
     { id: "home", label: "Home" },
     { id: "dashboard", label: "Tutor Dashboard" },
     { id: "admin", label: "Staff Panel" },
-    { id: "styles", label: "Style Guide" },
   ];
 
   function navigate(newPage) {
@@ -109,9 +106,7 @@ function App() {
 
   // Page switching
   let content;
-  if (page === "styles") {
-    content = <StyleGuidePage />;
-  } else if (page === "dashboard") {
+  if (page === "dashboard") {
     content = (
       <TutorDashboardPage
         myProfile={myTutorProfile}
@@ -136,7 +131,7 @@ function App() {
       />
     );
   } else {
-    content = <HomePage onNavigate={navigate} />;
+    content = <HomePage />;
   }
 
   return (
