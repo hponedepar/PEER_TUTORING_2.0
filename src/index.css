@@ -167,18 +167,6 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
 .nav-link:hover { background: var(--paper-2); color: var(--ink); }
 .nav-link.active { background: var(--yellow); border-color: var(--ink); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
 
-.nav-badge, .unread-badge {
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  min-width: 1.3rem;
-  line-height: 1.3rem;
-  padding: 0 0.32rem;
-  text-align: center;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-}
 
 .register-link {
   background: var(--ink);
@@ -611,8 +599,6 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
 
 .tab:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--ink); }
 .tab.active { background: var(--ink); color: #fff; box-shadow: 3px 3px 0 var(--accent); }
-.tab-count { background: var(--paper-2); color: var(--ink); font-size: 0.72rem; font-weight: 800; border-radius: 999px; padding: 0 0.45rem; }
-.tab.active .tab-count { background: var(--yellow); }
 
 .segmented { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.1rem; }
 .segment { background: var(--sheet); border: var(--line-thin); border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); }
@@ -647,6 +633,7 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
 .review-form { background: #fffbea; border: var(--line); border-radius: var(--radius-sm); padding: 1rem; }
 .review-form .field { margin-top: 0.5rem; margin-bottom: 0.5rem; }
 .status-notice { margin: 0 0 1.5rem; box-shadow: var(--pop-sm); }
+
 
 /* ===================== Badges ===================== */
 .badge { display: inline-block; font-size: 0.72rem; font-weight: 800; border: var(--line-thin); border-radius: 999px; padding: 0.14rem 0.6rem; white-space: nowrap; }
@@ -900,3 +887,19 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
   .event-chip { font-size: 0; height: 6px; padding: 0; }
   .toast { left: 1rem; right: 1rem; max-width: none; }
 }
+
+/* ===================== Tutor dashboard: bigger, easier-to-read text ===================== */
+/* Only inside the Tutor Dashboard (.tutor-dash), so other pages stay the same */
+.tutor-dash .page-head p { font-size: 1.2rem; }
+.tutor-dash .small { font-size: 1rem; }
+.tutor-dash .btn-sm { font-size: 0.98rem; padding: 0.45rem 0.9rem; }
+.tutor-dash .tab { font-size: 1.05rem; padding: 0.5rem 1.1rem; }
+
+.tutor-dash .badge { font-size: 0.85rem; }
+.tutor-dash .session-title-row h3 { font-size: 1.4rem; }
+.tutor-dash .session-when { font-size: 1.08rem; }
+.tutor-dash .slot-table td { font-size: 1.05rem; }
+.tutor-dash .field label { font-size: 0.85rem; }
+.tutor-dash .field input { font-size: 1.05rem; }
+
+

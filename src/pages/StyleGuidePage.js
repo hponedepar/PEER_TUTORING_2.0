@@ -3,8 +3,7 @@ import StatusBadge from "../components/StatusBadge";
 import EmptyState from "../components/EmptyState";
 
 // Reference page: every reusable piece of the comic design system in one place.
-// Copy the markup you need into your own page. All styles live in src/index.css.
-function StyleGuidePage({ onToast }) {
+function StyleGuidePage() {
   const colours = ["--ink", "--paper", "--accent", "--yellow", "--lime", "--sky", "--success", "--danger"];
 
   return (
@@ -99,30 +98,15 @@ function StyleGuidePage({ onToast }) {
           <button type="button" className="btn btn-ghost">
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => onToast("Saved! This is a toast.")}>
+          <button type="button" className="btn btn-primary">
             Submit
           </button>
         </div>
         <p className="muted small">.field · .form-grid (2 columns) · .checkbox-field · .form-actions</p>
       </section>
 
-      <section className="card">
-        <h2 className="card-title">Toasts</h2>
-        <div style={{ display: "flex", gap: 10 }}>
-          <button className="btn btn-success btn-sm" onClick={() => onToast("Success toast")}>
-            Success
-          </button>
-          <button className="btn btn-ghost btn-sm" onClick={() => onToast("Info toast", "info")}>
-            Info
-          </button>
-          <button className="btn btn-danger btn-sm" onClick={() => onToast("Error toast", "error")}>
-            Error
-          </button>
-        </div>
-        <p className="muted small">Call showToast(message, "success" | "info" | "error") from App.js</p>
-      </section>
 
-      <EmptyState icon="📭" title="Empty state" message="Shown when a list has nothing in it." actionLabel="Do something" onAction={() => onToast("Clicked", "info")} />
+      <EmptyState icon="📭" title="Empty state" message="Shown when a list has nothing in it." />
     </div>
   );
 }

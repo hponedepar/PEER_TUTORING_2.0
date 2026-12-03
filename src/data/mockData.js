@@ -1,7 +1,6 @@
 // Mock data for CA1. Each array is shaped like a database table we will build in CA2.
-// Teammates: add your own arrays / records in your own section so we don't get merge conflicts.
 
-// "Today" is fixed so the demo always shows the same upcoming and past items.
+// Fixed "today" for the demo
 export const TODAY = "2026-11-30";
 
 // ---------------------------------------------------------------------------
@@ -58,13 +57,12 @@ export const initialSlots = [
 
 // ---------------------------------------------------------------------------
 // Session table (Member 3 owns this – Member 4 added a few records to test the dashboard)
-// status: "Requested" | "Accepted" | "Completed" | "Cancelled" | "No-show"
 // ---------------------------------------------------------------------------
 export const initialSessions = [
-  { id: "ses1", studentId: "u1", tutorId: "t1", slotId: "s3", moduleCode: "C304", topic: "React props and state", notes: "I keep mixing up props and state.", status: "Requested", cancelReason: "", lastReminderAt: "" },
-  { id: "ses2", studentId: "u2", tutorId: "t1", slotId: "s4", moduleCode: "C219", topic: "CSS grid layout", notes: "", status: "Requested", cancelReason: "", lastReminderAt: "" },
-  { id: "ses3", studentId: "u1", tutorId: "t1", slotId: "s2", moduleCode: "C304", topic: "Form validation", notes: "Before my CA1 submission.", status: "Accepted", cancelReason: "", lastReminderAt: "" },
-  { id: "ses4", studentId: "u2", tutorId: "t1", slotId: "s1", moduleCode: "C304", topic: "useState basics", notes: "", status: "Completed", cancelReason: "", lastReminderAt: "" },
-  { id: "ses5", studentId: "u1", tutorId: "t1", slotId: "s7", moduleCode: "C304", topic: "Lists and keys", notes: "", status: "No-show", cancelReason: "", lastReminderAt: "" },
-  { id: "ses6", studentId: "u2", tutorId: "t2", slotId: "s6", moduleCode: "C235", topic: "SQL joins", notes: "", status: "Accepted", cancelReason: "", lastReminderAt: "" },
+  { id: "ses1", studentId: "u1", tutorId: "t1", slotId: "s3", moduleCode: "C304", topic: "React props and state", notes: "I keep mixing up props and state.", status: "Requested", cancelReason: "" },
+  { id: "ses2", studentId: "u2", tutorId: "t1", slotId: "s4", moduleCode: "C219", topic: "CSS grid layout", notes: "", status: "Requested", cancelReason: "" },
+  { id: "ses3", studentId: "u1", tutorId: "t1", slotId: "s2", moduleCode: "C304", topic: "Form validation", notes: "Before my CA1 submission.", status: "Accepted", cancelReason: "" },
+  { id: "ses4", studentId: "u2", tutorId: "t1", slotId: "s1", moduleCode: "C304", topic: "useState basics", notes: "", status: "Completed", cancelReason: "" },
+  { id: "ses5", studentId: "u1", tutorId: "t1", slotId: "s7", moduleCode: "C304", topic: "Lists and keys", notes: "", status: "No-show", cancelReason: "" },
+  { id: "ses6", studentId: "u2", tutorId: "t2", slotId: "s6", moduleCode: "C235", topic: "SQL joins", notes: "", status: "Accepted", cancelReason: "" },
 ];

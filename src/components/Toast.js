@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 // Feedback message that pops up after an action and hides itself after 3.5s.
 function Toast({ message, type, onClose }) {
-  // Run once when the toast appears (App gives each toast a new key).
+  // Hide the toast after 3.5s
   useEffect(() => {
     const timer = setTimeout(onClose, 3500);
     return () => clearTimeout(timer);

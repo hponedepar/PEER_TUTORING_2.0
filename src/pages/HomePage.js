@@ -1,5 +1,4 @@
 // Example landing page showing the comic hero, stats and step cards.
-// Replace the placeholder text and numbers with real data.
 function HomePage({ onNavigate }) {
   const stats = [
     { value: 0, label: "Verified peer tutors" },

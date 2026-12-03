@@ -1,12 +1,10 @@
 // Top navigation bar with the scrolling ticker, logo and page links.
-// `pages` comes from App.js: [{ id, label, badge? }]
 function Header({ pages, page, onNavigate }) {
   const tickerItems = ["Peer tutoring by RP students, for RP students", "Book before your CA"];
 
   return (
     <header className="header">
       <div className="ticker" aria-hidden="true">
-        {/* The list is repeated twice so the scroll loops without a gap. */}
         <div className="ticker-track">
           {[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((item, i) => (
             <span key={i} className="ticker-item">
@@ -33,7 +31,6 @@ function Header({ pages, page, onNavigate }) {
             >
               <span className="nav-index">{String(i + 1).padStart(2, "0")}</span>
               {link.label}
-              {link.badge > 0 && <span className="nav-badge">{link.badge}</span>}
             </button>
           ))}
         </nav>
