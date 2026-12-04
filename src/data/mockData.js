@@ -54,6 +54,14 @@ export const initialSlots = [
   { id: "s5", tutorId: "t1", date: "2026-12-04", startTime: "16:00", endTime: "17:00", isBooked: false },
   { id: "s6", tutorId: "t2", date: "2026-12-05", startTime: "09:00", endTime: "10:30", isBooked: true },
   { id: "s7", tutorId: "t1", date: "2026-11-18", startTime: "11:00", endTime: "12:00", isBooked: true },
+
+  // Member 2 added a few open slots so students can test booking on the Book a Session page.
+  { id: "s8", tutorId: "t1", date: "2026-12-01", startTime: "14:00", endTime: "15:00", isBooked: false },
+  { id: "s9", tutorId: "t1", date: "2026-12-05", startTime: "13:00", endTime: "14:00", isBooked: false },
+  { id: "s10", tutorId: "t1", date: "2026-12-10", startTime: "15:00", endTime: "16:00", isBooked: false },
+  { id: "s11", tutorId: "t2", date: "2026-12-01", startTime: "09:00", endTime: "10:00", isBooked: false },
+  { id: "s12", tutorId: "t2", date: "2026-12-02", startTime: "15:00", endTime: "16:00", isBooked: false },
+  { id: "s13", tutorId: "t2", date: "2026-12-08", startTime: "10:00", endTime: "11:00", isBooked: false },
 ];
 
 // ---------------------------------------------------------------------------
@@ -67,4 +75,16 @@ export const initialSessions = [
   { id: "ses4", studentId: "u2", tutorId: "t1", slotId: "s1", moduleCode: "C304", topic: "useState basics", notes: "", status: "Completed", cancelReason: "", lastReminderAt: "" },
   { id: "ses5", studentId: "u1", tutorId: "t1", slotId: "s7", moduleCode: "C304", topic: "Lists and keys", notes: "", status: "No-show", cancelReason: "", lastReminderAt: "" },
   { id: "ses6", studentId: "u2", tutorId: "t2", slotId: "s6", moduleCode: "C235", topic: "SQL joins", notes: "", status: "Accepted", cancelReason: "", lastReminderAt: "" },
+];
+
+// ---------------------------------------------------------------------------
+// Member 2 – Booking and messages
+// Message table. fromId / toId are user ids (u1, u3...). read: false means the receiver has not opened the chat yet.
+// ---------------------------------------------------------------------------
+export const initialMessages = [
+  { id: "m1", fromId: "u1", toId: "u3", text: "Hi Marcus! I just requested your Wednesday slot for C304.", sentAt: "2026-11-29T22:41:00", read: true },
+  { id: "m2", fromId: "u3", toId: "u1", text: "Hey Aisha, got it. Bring your CA1 code and we'll go through props and state.", sentAt: "2026-11-29T23:02:00", read: false },
+  { id: "m3", fromId: "u3", toId: "u1", text: "I'll confirm the room tomorrow.", sentAt: "2026-11-29T23:03:00", read: false },
+  { id: "m4", fromId: "u2", toId: "u4", text: "Hi Priya, is the SQL joins session still on for Saturday?", sentAt: "2026-11-28T10:12:00", read: true },
+  { id: "m5", fromId: "u4", toId: "u2", text: "Yup! Bring your lab sheet.", sentAt: "2026-11-28T11:30:00", read: true },
 ];
