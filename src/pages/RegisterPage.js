@@ -9,6 +9,7 @@ const emptyForm = {
   name: "",
   studentId: "",
   email: "",
+  password: "",
   diploma: "",
   year: "",
   modules: [{ code: "", grade: "" }],
@@ -31,6 +32,8 @@ function validate(form, users) {
   if (!email) errors.email = "Enter your school email.";
   else if (!/^[^\s@]+@myrp\.edu\.sg$/.test(email)) errors.email = "Use your RP email ending in @myrp.edu.sg.";
   else if (users.some((u) => u.email.toLowerCase() === email)) errors.email = "This email is already registered.";
+
+  if (form.password.length < 8) errors.password = "Password needs at least 8 characters.";
 
   if (!form.diploma) errors.diploma = "Choose your diploma.";
   if (!form.year) errors.year = "Choose your year of study.";
@@ -86,6 +89,7 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
       name: form.name.trim(),
       studentId: form.studentId,
       email: form.email.trim().toLowerCase(),
+      password: form.password,
       diploma: form.diploma,
       year: Number(form.year),
       modules: form.role === "tutor" ? form.modules : [],
@@ -157,6 +161,12 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           <label htmlFor="reg-email">School email *</label>
           <input id="reg-email" type="email" className={errors.email ? "invalid" : ""} value={form.email} onChange={(e) => setField("email", e.target.value)} placeholder="24012345@myrp.edu.sg" />
           {errors.email ? <span className="error-text">{errors.email}</span> : <span className="hint">Reminders and booking updates go here.</span>}
+        </div>
+
+        <div className="field">
+          <label htmlFor="reg-password">Password *</label>
+          <input id="reg-password" type="password" className={errors.password ? "invalid" : ""} value={form.password} onChange={(e) => setField("password", e.target.value)} />
+          {errors.password ? <span className="error-text">{errors.password}</span> : <span className="hint">At least 8 characters. You'll use this to log in.</span>}
         </div>
 
         <div className="form-grid">

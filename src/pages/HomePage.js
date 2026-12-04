@@ -29,8 +29,8 @@ function HomePage({ onNavigate }) {
         <div className="hero-bottom">
           <p className="hero-text">Placeholder intro text. Explain what the app does here.</p>
           <div className="hero-actions">
-            <button className="btn btn-primary btn-lg" onClick={() => onNavigate("styles")}>
-              See the style guide <span aria-hidden="true">→</span>
+            <button className="btn btn-primary btn-lg" onClick={() => onNavigate("browse")}>
+              Find a tutor <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>

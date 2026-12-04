@@ -7,7 +7,7 @@ import { averageRating, moduleLabel } from "../data/seedData";
 const BIO_MAX = 300;
 
 // Shows one user's profile. If it is the logged-in user's own profile they can edit their bio.
-function ProfilePage({ users, userId, currentUserId, onUpdateUser, onNavigate, onToast }) {
+function ProfilePage({ users, modules, userId, currentUserId, onUpdateUser, onNavigate, onToast }) {
   const [editing, setEditing] = useState(false);
   const [bioDraft, setBioDraft] = useState("");
   const [bioError, setBioError] = useState("");
@@ -28,6 +28,7 @@ function ProfilePage({ users, userId, currentUserId, onUpdateUser, onNavigate, o
 
   const isMine = user.id === currentUserId;
   const isTutor = user.role === "tutor";
+  const isStaff = user.role === "staff";
 
   function startEdit() {
     setBioDraft(user.bio);
@@ -55,14 +56,14 @@ function ProfilePage({ users, userId, currentUserId, onUpdateUser, onNavigate, o
       <section className="card profile-head">
         <Avatar name={user.name} color={user.color} size="lg" />
         <div className="profile-info">
-          <p className="eyebrow">{isTutor ? "Peer tutor" : "Student"}</p>
+          <p className="eyebrow">{isStaff ? "Staff" : isTutor ? "Peer tutor" : "Student"}</p>
           <h1>
             {user.name} {isTutor && user.status === "Approved" && <span className="verified">Verified</span>}
             {isTutor && user.status !== "Approved" && <span className={`badge badge-${user.status.toLowerCase()}`}>{user.status}</span>}
           </h1>
           {isTutor && <Stars rating={averageRating(user)} count={user.reviews.length} />}
           <p className="profile-location">
-            Year {user.year} · {user.diploma} · Joined {user.joined}
+            {isStaff ? `Joined ${user.joined}` : `Year ${user.year} · ${user.diploma} · Joined ${user.joined}`}
           </p>
           {isMine && <p className="muted small">{user.email}</p>}
           {isMine && !editing && (
@@ -122,7 +123,7 @@ function ProfilePage({ users, userId, currentUserId, onUpdateUser, onNavigate, o
             <ul className="module-list">
               {user.modules.map((m) => (
                 <li key={m.code}>
-                  <span>{moduleLabel(m.code)}</span>
+                  <span>{moduleLabel(m.code, modules)}</span>
                   <span className="grade-pill">Grade {m.grade}</span>
                 </li>
               ))}
