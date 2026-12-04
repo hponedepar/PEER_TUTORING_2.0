@@ -197,6 +197,7 @@ function App() {
         onNavigate={navigate}
       />
     );
+  }
 
   return (
     <div className="app">
