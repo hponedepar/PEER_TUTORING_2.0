@@ -439,7 +439,6 @@ In CA1 the login and staff check happen in the browser only. In CA2 the server w
 
 ## Part 2: Booking, reminders & chat (Member 2: Lin Htut Win, 25038212)
 
-> _Drafted from the code. Member 2: check it and fill in the blanks._
 
 ### What it covers
 Students book a tutor's free time and choose reminders. Students and tutors message each other.
