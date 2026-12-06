@@ -2,6 +2,7 @@ import { useState } from "react";
 import Tabs from "../components/Tabs";
 import EmptyState from "../components/EmptyState";
 import SessionCard from "../components/SessionCard";
+import { TODAY } from "../data/mockData";
 import { getUser, getModule } from "../data/helpers";
 
 // Empty-state text for each tab
@@ -12,9 +13,13 @@ const EMPTY_TEXT = {
 };
 
 // Member 3 – the STUDENT's own sessions, split into tabs.
-function MySessionsPage({ studentUser, users, tutorProfiles, modules, slots, sessions }) {
+function MySessionsPage({ studentUser, users, tutorProfiles, modules, slots, sessions, onCancel }) {
   // Which tab is open: "upcoming" | "completed" | "cancelled"
   const [activeTab, setActiveTab] = useState("upcoming");
+  // Id of the session the student is cancelling (shows the reason box), or null
+  const [cancellingId, setCancellingId] = useState(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
 
   // ----- Lookups: turn an id into the full record -----
   function findSlot(slotId) {
@@ -50,6 +55,71 @@ function MySessionsPage({ studentUser, users, tutorProfiles, modules, slots, ses
     { id: "cancelled", label: "Cancelled", count: cancelled.length },
   ];
 
+  // ----- Cancel a session (step 1: open the box, step 2: confirm) -----
+  function startCancel(sessionId) {
+    setCancellingId(sessionId);
+    setCancelReason("");
+    setCancelError("");
+  }
+
+  function confirmCancel(sessionId) {
+    // Validation: the tutor should know why, so a short reason is required
+    if (cancelReason.trim().length < 5) {
+      setCancelError("Please give a short reason (at least 5 characters).");
+      return;
+    }
+    onCancel(sessionId, cancelReason.trim());
+    setCancellingId(null);
+  }
+
+  // The buttons under each card depend on the session's status.
+  function renderActions(session) {
+    if (session.status === "Requested" || session.status === "Accepted") {
+      const slot = findSlot(session.slotId);
+      // Too late to cancel on the day itself: the tutor may already be on the way.
+      if (slot && slot.date <= TODAY) {
+        return <span className="hint">This session is today, so it can no longer be cancelled here.</span>;
+      }
+
+      // Step 2 of cancelling: ask for a reason
+      if (cancellingId === session.id) {
+        return (
+          <div className="reason-box">
+            <div className="decline-box">
+              <input
+                type="text"
+                placeholder="Reason, e.g. I have a clash with my lab test"
+                value={cancelReason}
+                onChange={(e) => {
+                  setCancelReason(e.target.value);
+                  setCancelError("");
+                }}
+                maxLength={100}
+                className={cancelError ? "invalid" : ""}
+              />
+              <button className="btn btn-ghost btn-sm" onClick={() => setCancellingId(null)}>
+                Back
+              </button>
+              <button className="btn btn-danger btn-sm" onClick={() => confirmCancel(session.id)}>
+                Confirm cancel
+              </button>
+            </div>
+            {cancelError && <span className="error-text">{cancelError}</span>}
+          </div>
+        );
+      }
+
+      return (
+        <button className="btn btn-danger-ghost btn-sm" onClick={() => startCancel(session.id)}>
+          Cancel session
+        </button>
+      );
+    }
+
+    // Other statuses have no buttons yet (rating comes in a later step)
+    return null;
+  }
+
   const currentList = lists[activeTab];
 
   return (
@@ -78,7 +148,9 @@ function MySessionsPage({ studentUser, users, tutorProfiles, modules, slots, ses
               tutor={findTutorUser(session.tutorId)}
               module={getModule(modules, session.moduleCode)}
               slot={findSlot(session.slotId)}
-            />
+            >
+              {renderActions(session)}
+            </SessionCard>
           ))}
         </div>
       )}

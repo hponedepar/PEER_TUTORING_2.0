@@ -153,6 +153,19 @@ function App() {
     showToast("CA date removed.", "info");
   }
 
+  // =========================================================================
+  // Member 3 – My Sessions handlers (student side)
+  // =========================================================================
+
+  // PATCH /api/sessions/:id/status  { status: "Cancelled", cancelReason }
+  function handleCancelSession(sessionId, reason) {
+    const session = sessions.find((s) => s.id === sessionId);
+    changeSession(sessionId, { status: "Cancelled", cancelReason: `Cancelled by you: ${reason}` });
+    // Free the slot again so another student can book it.
+    setSlots(slots.map((slot) => (slot.id === session.slotId ? { ...slot, isBooked: false } : slot)));
+    showToast("Session cancelled. Your tutor has been told and the slot is open again.", "info");
+  }
+
   // ----- Page switching (React Router will replace this in CA2) -----
   let content;
   if (page === "styles") {
@@ -199,6 +212,7 @@ function App() {
         modules={modules}
         slots={slots}
         sessions={sessions}
+        onCancel={handleCancelSession}
       />
     );
   } else {
