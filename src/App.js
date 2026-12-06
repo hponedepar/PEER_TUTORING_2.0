@@ -277,8 +277,6 @@ function App() {
     setMessages((prevMessages) => [...prevMessages, newMessage]);
   }
 
-  // PATCH /api/messages/read  { fromId }
-  // Mark every message from `otherId` to the current user as read.
   function markConversationRead(otherId) {
     const updated = [];
     for (let i = 0; i < messages.length; i++) {
