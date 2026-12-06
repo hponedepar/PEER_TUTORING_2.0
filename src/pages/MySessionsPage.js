@@ -95,9 +95,9 @@ function MySessionsPage({
   function renderActions(session) {
     if (session.status === "Requested" || session.status === "Accepted") {
       const slot = findSlot(session.slotId);
-      // Too late to cancel on the day itself: the tutor may already be on the way.
+      // Too late to cancel on the day itself (or after): the tutor may already be on the way.
       if (slot && slot.date <= TODAY) {
-        return <span className="hint">This session is today, so it can no longer be cancelled here.</span>;
+        return <span className="hint">This session is today or already past, so it can no longer be cancelled here.</span>;
       }
 
       // Step 2 of cancelling: ask for a reason

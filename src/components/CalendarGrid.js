@@ -12,7 +12,7 @@ const MAX_CHIPS = 2;
 // Month grid for the calendar page (Member 3).
 // Props:
 //   year, month   = which month to draw (month is 0-11, like JavaScript's Date)
-//   events        = [{ id, date: "YYYY-MM-DD", time, title, type }]  type is used for the chip colour
+//   events        = [{ id, date: "YYYY-MM-DD", startTime, endTime, title, type }]  type is used for the chip colour
 //   selectedDate  = "YYYY-MM-DD" of the day that is clicked, or ""
 //   onSelectDate  = function called with the date text when a day is clicked
 //   onPrevMonth / onNextMonth = functions for the ‹ and › buttons
