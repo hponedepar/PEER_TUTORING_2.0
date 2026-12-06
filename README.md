@@ -56,7 +56,7 @@ Data is mock data in `src/data/mockData.js`, so every change resets when the pag
 | --- | --- | --- | --- |
 | 1 | Rikka / _ID_ | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
 | 2 | Alvin / _ID_ | Booking, reminders and chat | `BookPage`, `MessagesPage`, `SlotPicker`, `CaHint`, `ChatBox`, `ConversationList`, Message table |
-| 3 | _Name / ID_ | Sessions, ratings and calendar | `MySessionsPage`, `CalendarPage`, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, `helpers.js`, Home page numbers, Session and Review tables |
+| 3 | Khaing Khant Zaw / 25038301 | Sessions, ratings and calendar | `MySessionsPage`, `CalendarPage`, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, Home page numbers, Review table |
 | 4 | _Name / ID_ | Tutor Dashboard and Staff Panel | `TutorDashboardPage`, `AdminPage`, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, Module / Assessment / Slot tables |
 
 Shared by everyone: `App.js` (each member's state and handlers are in a commented section), `index.css` (design system), `Toast`, `StatusBadge`, `Avatar`, `EmptyState`, `Footer`, `HomePage`.
@@ -109,7 +109,7 @@ src/components/
 src/data/
   mockData.js              shared tables: users, modules, CA dates, slots, sessions, reviews, messages
   seedData.js              grades, diplomas, moduleLabel, averageRating          (1)
-  helpers.js               formatDate, daysBetween, getUser, getModule           (3)
+  helpers.js               formatDate, daysBetween, getUser, getModule           (4)
 src/pages/
   HomePage.js              hero, live numbers, upcoming CAs, steps
   RegisterPage.js, LoginPage.js, BrowsePage.js, ProfilePage.js                    (1)
@@ -444,9 +444,7 @@ App  (state: sessions, slots, messages, selectedTutorId, selectedChatId)
 
 ---
 
-## Part 3: Sessions, ratings & calendar (Member 3: _name_)
-
-> _Drafted from the code. Member 3: check it and fill in the blanks._
+## Part 3: Sessions, ratings & calendar (Member 3: Khaing Khant Zaw, 25038301)
 
 ### What it covers
 Students see their own sessions, cancel upcoming ones and rate completed ones. Everyone who is logged in sees a month calendar of sessions, open slots and CA dates. The Home page numbers are worked out from the shared data.
@@ -479,10 +477,10 @@ App  (state: sessions, reviews, assessments, slots)
 | `src/components/SessionCard.js`, `ReviewForm.js`, `StarInput.js` | Session card, review form, clickable stars |
 | `src/pages/CalendarPage.js` | Month calendar |
 | `src/components/CalendarGrid.js`, `DayAgenda.js` | Month grid and day panel |
-| `src/data/helpers.js` | `formatDate`, `daysBetween`, `getUser`, `getModule` |
+| `src/data/helpers.js` (used, written by Member 4) | `formatDate`, `daysBetween`, `getUser`, `getModule` |
 | `src/pages/HomePage.js` (numbers) | Live stats and "Upcoming CAs" |
 | `src/App.js` (Member 3 section) | `handleCancelSession`, `handleAddReview` (also adds the review to the tutor's profile, so Find a Tutor's stars update) |
-| `src/data/mockData.js` | Session table, `initialReviews`, slots `s14`–`s16` |
+| `src/data/mockData.js` | Review table (`initialReviews`), extra test sessions `ses7`–`ses9` and their slots `s14`–`s16` |
 
 ### Planned API endpoints (CA2)
 | Method | Path | Purpose | Request body | Response |
@@ -493,10 +491,23 @@ App  (state: sessions, reviews, assessments, slots)
 | POST | `/api/reviews` | Rate a completed session | `{ sessionId, rating, comment }` | `201` + review; `400` invalid; `409` already rated |
 
 ### Individual contribution (Member 3)
-- **Created:** My Sessions page, Calendar page, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, `helpers.js`, the Home page numbers, and the Session and Review tables.
-- **Code explanation (video):** _link_
-- **Improvement after feedback/testing:** _to fill in_
-- **Commit / file reference:** _commit links_
+- **Created:** My Sessions page, Calendar page, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, the Home page numbers, `handleCancelSession` and `handleAddReview` in `App.js`, the Review table and extra test sessions.
+- **Code explanation (video):** _link_ (topic: `ReviewForm`: controlled inputs, validation and passing the review up to `App`)
+- **Improvement after feedback/testing:** when the four branches were tested together before merging, my test slots turned out to use the same ids (`s8`–`s10`) as Member 2's new slots. A session would then show another tutor's date and time, and React would warn about duplicate keys. My slots were renamed (now `s14`–`s16`) and my sessions point to the new ids, so every session finds the right slot.
+- **Commit / file reference:**
+  | Feature | Commit | Files |
+  |---|---|---|
+  | Review table + test sessions | [7c4071e](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/7c4071e) | `mockData.js` |
+  | Home page live numbers | [7d7a840](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/7d7a840) | `HomePage.js` |
+  | Session card | [48e8687](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/48e8687) | `SessionCard.js` |
+  | My Sessions tabs | [ecadbe6](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/ecadbe6) | `MySessionsPage.js`, `App.js` |
+  | Cancel with a reason | [c3c304b](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/c3c304b) | `MySessionsPage.js`, `App.js` |
+  | Star picker | [f0398de](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/f0398de) | `StarInput.js` |
+  | Review form + validation | [bd8db1b](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/bd8db1b) | `ReviewForm.js` |
+  | One review per session | [b84e289](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/b84e289) | `MySessionsPage.js`, `App.js` |
+  | Calendar grid | [98faaff](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/98faaff) | `CalendarGrid.js` |
+  | Day agenda | [9c874ae](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/9c874ae) | `DayAgenda.js` |
+  | Calendar page | [46cf522](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/46cf522) | `CalendarPage.js`, `App.js` |
 
 ---
 
