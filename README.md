@@ -54,7 +54,7 @@ Data is mock data in `src/data/mockData.js`, so every change resets when the pag
 
 | Member | Name / Student ID | Part | Pages and components they own |
 | --- | --- | --- | --- |
-| 1 | Min Thuka / 25040239 | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
+| 1 | Min Thu Kha / 25040239 | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
 | 2 | Lin Htut Win / 25038212 | Booking, reminders and chat | `BookPage`, `MessagesPage`, `SlotPicker`, `CaHint`, `ChatBox`, `ConversationList`, Message table |
 | 3 | Khaing Khant Zaw / 25038301 | Sessions, ratings and calendar | `MySessionsPage`, `CalendarPage`, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, Home page numbers, Review table |
 | 4 | Hpone Depar / 25037384 | Tutor Dashboard and Staff Panel | `TutorDashboardPage`, `AdminPage`, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, Module / Assessment / Slot tables |
@@ -65,7 +65,7 @@ Shared by everyone: `App.js` (each member's state and handlers are in a commente
 
 | GitHub account | Member |
 | --- | --- |
-| `minthukha02` | 1 – Min Thuka |
+| `minthukha02` | 1 – Min Thu Kha |
 | `linhtutwin2711` | 2 – Lin Htut Win |
 | `Leon-a11y-alt` | 3 – Khaing Khant Zaw |
 | `hponedepar` | 4 – Hpone Depar (repo owner, also merged all branches) |
@@ -277,7 +277,7 @@ Current frontend state (demo logins from §3). All images are in `docs/screensho
 
 ![Home](docs/screenshots/00-home.jpg)
 
-**Member 1 – Min Thuka: registration, login, profiles, tutor approval**
+**Member 1 – Min Thu Kha: registration, login, profiles, tutor approval**
 
 | Find a Tutor | Register |
 | --- | --- |
@@ -311,7 +311,7 @@ Current frontend state (demo logins from §3). All images are in `docs/screensho
 
 ---
 
-## Part 1: Registration & tutor approval (Member 1: Min Thuka, 25040239)
+## Part 1: Registration & tutor approval (Member 1: Min Thu Kha, 25040239)
 
 ### What it covers
 Students and tutors register and log in. Only staff can open the Staff Panel, and only tutors can open the Tutor Dashboard. New tutors wait as **Pending** until staff approve them. Approved tutors appear in **Find a Tutor**, and anyone can open a tutor's **Profile**.
