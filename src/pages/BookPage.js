@@ -57,9 +57,7 @@ function BookPage({ currentUser, users, tutorProfiles, modules, assessments, slo
     }
     return next;
   }
-
-  // Does the student already have a session that overlaps this slot?
-  // Sessions only store a slotId, so look up each session's slot to get its date and times.
+  
   function findClash(chosenSlot) {
     for (let i = 0; i < sessions.length; i++) {
       const s = sessions[i];
