@@ -33,8 +33,6 @@ function MessagesPage({ currentUser, users, messages, selectedChatId, onSelectCh
   }
 
   // ---- build the conversation list ----
-  // Messages are stored oldest first, so each thread is already in order
-  // and the last message added to a conversation is its newest one.
   for (let i = 0; i < messages.length; i++) {
     const m = messages[i];
     let otherId = null;
