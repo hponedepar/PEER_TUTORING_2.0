@@ -1,19 +1,25 @@
-import { useEffect } from "react";
+import { useState } from "react";
 
 import EmptyState from "../components/EmptyState";
 import ConversationList from "../components/ConversationList";
 import ChatBox from "../components/ChatBox";
 
-// Messages page (Member 2): chat between students and tutors.
-// Props from App.js:
-//   currentUser, users, messages - shared data
-//   selectedChatId / onSelectChat - which chat is open (kept in App so "Message tutor" buttons can open one)
-//   onSend(toId, text)  - adds a message
-//   onRead(otherId)     - marks that person's messages to you as read
-//   onNavigate(page)
-function MessagesPage({ currentUser, users, messages, selectedChatId, onSelectChat, onSend, onRead, onNavigate }) {
-  // ---- build the conversation list ----
-  // Everyone the current user has sent to or received from, plus the selected person (a brand-new chat).
+const MESSAGE_LIMIT = 500;
+
+function MessagesPage({ currentUser, users, messages, selectedChatId, onSelectChat, onSend, onNavigate }) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+
+  // ---- helper functions (written first, then used below) ----
+
+  function findUser(id) {
+    for (let i = 0; i < users.length; i++) {
+      if (users[i].id === id) return users[i];
+    }
+    return null;
+  }
+
+  // Everyone the current user has sent to or received from: one object per person.
   const conversations = [];
 
   function findConversation(userId) {
@@ -23,28 +29,26 @@ function MessagesPage({ currentUser, users, messages, selectedChatId, onSelectCh
     return null;
   }
 
-  function findUser(id) {
-    for (let i = 0; i < users.length; i++) {
-      if (users[i].id === id) return users[i];
-    }
-    return null;
-  }
-
+  // ---- build the conversation list ----
+  // Messages are stored oldest first, so each thread is already in order
+  // and the last message added to a conversation is its newest one.
   for (let i = 0; i < messages.length; i++) {
     const m = messages[i];
     let otherId = null;
     if (m.fromId === currentUser.id) otherId = m.toId;
     if (m.toId === currentUser.id) otherId = m.fromId;
-    if (otherId === null) continue; // not my message
 
-    let convo = findConversation(otherId);
-    if (convo === null) {
-      convo = { user: findUser(otherId), lastMessage: null, unread: 0, thread: [] };
-      conversations.push(convo);
+    // Only messages I sent or received belong in my list.
+    if (otherId !== null) {
+      let convo = findConversation(otherId);
+      if (convo === null) {
+        convo = { user: findUser(otherId), lastMessage: null, unread: 0, thread: [] };
+        conversations.push(convo);
+      }
+      convo.thread.push(m);
+      convo.lastMessage = m;
+      if (m.toId === currentUser.id && !m.read) convo.unread++;
     }
-    convo.thread.push(m);
-    if (convo.lastMessage === null || m.sentAt > convo.lastMessage.sentAt) convo.lastMessage = m;
-    if (m.toId === currentUser.id && !m.read) convo.unread++;
   }
 
   // A chat opened from a "Message tutor" button may not have any messages yet.
@@ -52,32 +56,48 @@ function MessagesPage({ currentUser, users, messages, selectedChatId, onSelectCh
     conversations.push({ user: findUser(selectedChatId), lastMessage: null, unread: 0, thread: [] });
   }
 
-  // Newest conversation first; empty new chats go to the top.
-  conversations.sort((a, b) => {
-    const timeA = a.lastMessage === null ? "9999" : a.lastMessage.sentAt;
-    const timeB = b.lastMessage === null ? "9999" : b.lastMessage.sentAt;
-    return timeA > timeB ? -1 : 1;
-  });
+  // The open chat, or null until the student picks one.
+  const active = findConversation(selectedChatId);
 
+  let totalUnread = 0;
   for (let i = 0; i < conversations.length; i++) {
-    conversations[i].thread.sort((a, b) => (a.sentAt < b.sentAt ? -1 : 1));
+    totalUnread += conversations[i].unread;
   }
 
-  // Open the selected chat, or the newest one if nothing is selected.
-  let active = findConversation(selectedChatId);
-  if (active === null && conversations.length > 0) active = conversations[0];
-  const activeId = active === null ? "" : active.user.id;
-  const activeUnread = active === null ? 0 : active.unread;
+  // ---- event handlers ----
 
-  // When an open chat has unread messages, mark them as read.
-  useEffect(() => {
-    if (activeId !== "" && activeUnread > 0) onRead(activeId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId, activeUnread]);
+  // Picking a chat: clear the box, then tell App (which opens it and marks it read).
+  function handleSelect(userId) {
+    setText("");
+    setError("");
+    onSelectChat(userId);
+  }
 
-  // ---- nothing to show ----
+  function handleTextChange(value) {
+    setText(value);
+    setError("");
+  }
+
+  // Check the message, then ask App to add it.
+  function handleSend() {
+    if (text === "") {
+      setError("Type a message first.");
+      return;
+    }
+    if (text.length > MESSAGE_LIMIT) {
+      setError("Messages must be " + MESSAGE_LIMIT + " characters or fewer.");
+      return;
+    }
+    onSend(active.user.id, text);
+    setText("");
+    setError("");
+  }
+
+  // ---- choose what to show ----
+  let content;
+
   if (conversations.length === 0) {
-    return (
+    content = (
       <div>
         <div className="page-head">
           <h1>Messages</h1>
@@ -85,38 +105,52 @@ function MessagesPage({ currentUser, users, messages, selectedChatId, onSelectCh
         <EmptyState
           icon="💬"
           title="No conversations yet"
-          message="Book a session or message a tutor to start chatting."
-          actionLabel="Book a session"
+          message="Make a booking or message a tutor to start chatting."
+          actionLabel="Go to Booking"
           onAction={() => onNavigate("book")}
         />
       </div>
     );
+  } else {
+    content = (
+      <div>
+        <div className="page-head">
+          <h1>
+            Your <em>messages</em>
+          </h1>
+          <p className="muted">
+            {conversations.length} {conversations.length === 1 ? "conversation" : "conversations"}
+            {totalUnread > 0 && " · " + totalUnread + " unread"}
+          </p>
+        </div>
+
+        <div className="messages-layout">
+          <section className="card conversation-panel">
+            <ConversationList conversations={conversations} activeId={selectedChatId} currentUserId={currentUser.id} onSelect={handleSelect} />
+          </section>
+
+          {active === null ? (
+            <section className="card chat-pick">
+              <EmptyState icon="💬" title="Pick a conversation" message="Choose someone on the left to read and reply." />
+            </section>
+          ) : (
+            <ChatBox
+              otherUser={active.user}
+              thread={active.thread}
+              currentUserId={currentUser.id}
+              text={text}
+              error={error}
+              limit={MESSAGE_LIMIT}
+              onTextChange={handleTextChange}
+              onSend={handleSend}
+            />
+          )}
+        </div>
+      </div>
+    );
   }
 
-  let totalUnread = 0;
-  for (let i = 0; i < conversations.length; i++) totalUnread += conversations[i].unread;
-
-  return (
-    <div>
-      <div className="page-head">
-        <h1>
-          Your <em>messages</em>
-        </h1>
-        <p className="muted">
-          {conversations.length} {conversations.length === 1 ? "conversation" : "conversations"}
-          {totalUnread > 0 && " · " + totalUnread + " unread"}
-        </p>
-      </div>
-
-      <div className="messages-layout">
-        <section className="card conversation-panel">
-          <ConversationList conversations={conversations} activeId={activeId} currentUserId={currentUser.id} onSelect={onSelectChat} />
-        </section>
-
-        <ChatBox otherUser={active.user} thread={active.thread} currentUserId={currentUser.id} onSend={(text) => onSend(activeId, text)} />
-      </div>
-    </div>
-  );
+  return content;
 }
 
 export default MessagesPage;

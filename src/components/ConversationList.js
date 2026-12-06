@@ -1,10 +1,9 @@
 import Avatar from "./Avatar";
-import { formatMessageTime } from "../utils/format";
 
 // Left column of the Messages page: one row per person you've chatted with.
 // Props:
-//   conversations - [{ user, lastMessage, unread }] already sorted newest first
-//   activeId      - id of the open chat
+//   conversations - [{ user, lastMessage, unread }]
+//   activeId      - id of the open chat ("" if none)
 //   currentUserId - to show "You: " in front of your own last message
 //   onSelect      - function(userId)
 function ConversationList({ conversations, activeId, currentUserId, onSelect }) {
@@ -23,15 +22,11 @@ function ConversationList({ conversations, activeId, currentUserId, onSelect }) 
               <span className="conversation-text">
                 <span className="conversation-top">
                   <strong>{c.user.name}</strong>
-                  {c.lastMessage !== null && <span className="muted">{formatMessageTime(c.lastMessage.sentAt)}</span>}
+                  {c.lastMessage !== null && <span className="muted">{c.lastMessage.timeLabel}</span>}
                 </span>
                 <span className="conversation-preview">{preview}</span>
               </span>
-              {c.unread > 0 && (
-                <span className="unread-badge" aria-label={c.unread + " unread"}>
-                  {c.unread}
-                </span>
-              )}
+              {c.unread > 0 && <span className="unread-badge">{c.unread}</span>}
             </button>
           </li>
         );

@@ -80,11 +80,12 @@ export const initialSessions = [
 // ---------------------------------------------------------------------------
 // Member 2 – Booking and messages
 // Message table. fromId / toId are user ids (u1, u3...). read: false means the receiver has not opened the chat yet.
+// timeLabel is the time shown under the bubble. Messages are listed oldest first.
 // ---------------------------------------------------------------------------
 export const initialMessages = [
-  { id: "m1", fromId: "u1", toId: "u3", text: "Hi Marcus! I just requested your Wednesday slot for C304.", sentAt: "2026-11-29T22:41:00", read: true },
-  { id: "m2", fromId: "u3", toId: "u1", text: "Hey Aisha, got it. Bring your CA1 code and we'll go through props and state.", sentAt: "2026-11-29T23:02:00", read: false },
-  { id: "m3", fromId: "u3", toId: "u1", text: "I'll confirm the room tomorrow.", sentAt: "2026-11-29T23:03:00", read: false },
-  { id: "m4", fromId: "u2", toId: "u4", text: "Hi Priya, is the SQL joins session still on for Saturday?", sentAt: "2026-11-28T10:12:00", read: true },
-  { id: "m5", fromId: "u4", toId: "u2", text: "Yup! Bring your lab sheet.", sentAt: "2026-11-28T11:30:00", read: true },
+  { id: "m1", fromId: "u1", toId: "u3", text: "Hi Marcus! I just requested your Wednesday slot for C304.", timeLabel: "29 Nov, 22:41", read: true },
+  { id: "m2", fromId: "u3", toId: "u1", text: "Hey Aisha, got it. Bring your CA1 code and we'll go through props and state.", timeLabel: "29 Nov, 23:02", read: false },
+  { id: "m3", fromId: "u3", toId: "u1", text: "I'll confirm the room tomorrow.", timeLabel: "29 Nov, 23:03", read: false },
+  { id: "m4", fromId: "u2", toId: "u4", text: "Hi Priya, is the SQL joins session still on for Saturday?", timeLabel: "28 Nov, 10:12", read: true },
+  { id: "m5", fromId: "u4", toId: "u2", text: "Yup! Bring your lab sheet.", timeLabel: "28 Nov, 11:30", read: true },
 ];

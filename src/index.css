@@ -857,6 +857,12 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
 .reminder-timing { margin-top: 0.6rem; max-width: 220px; }
 .conversation-panel { padding: 0; margin-bottom: 0; }
 .chat-footer.field-footer { align-items: center; }
+/* single-line message box (Enter submits the form) */
+.chat-form input { flex: 1; border: var(--line); border-radius: var(--radius-sm); padding: 0.6rem 0.8rem; background: var(--sheet); }
+.chat-form input:focus { outline: none; background: #fffdf3; box-shadow: var(--pop-sm); }
+.chat-form input.invalid { border-color: var(--danger); background: #fff2ef; box-shadow: 3px 3px 0 var(--danger); }
+.chat-pick { padding: 2rem 1rem 3rem; }
+.chat-pick .empty-state { box-shadow: none; margin-bottom: 1.5rem; }
 /* checkbox labels inside a .field should not get the uppercase label style */
 .field .checkbox-field { text-transform: none; letter-spacing: 0; font-size: 0.92rem; font-weight: 600; }
 

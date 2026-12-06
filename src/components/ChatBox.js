@@ -1,67 +1,26 @@
-import { useState, useEffect, useRef } from "react";
-
 import Avatar from "./Avatar";
-import { formatMessageTime } from "../utils/format";
-
-const MESSAGE_LIMIT = 500;
 
 // Right column of the Messages page: the chat with one person.
+// The text and error live in MessagesPage, so this component only shows them and reports changes.
 // Props:
 //   otherUser     - the person you're chatting with
 //   thread        - messages between you two, oldest first
 //   currentUserId - to put your own bubbles on the right
-//   onSend        - function(text)
-function ChatBox({ otherUser, thread, currentUserId, onSend }) {
-  const [text, setText] = useState("");
-  const [error, setError] = useState("");
-  const threadRef = useRef(null);
-
-  const firstName = otherUser.name.split(" ")[0];
+//   text, error   - what is typed and its error message ("" if none)
+//   limit         - most characters allowed
+//   onTextChange  - function(newText)
+//   onSend        - function() called when the form is submitted
+function ChatBox({ otherUser, thread, currentUserId, text, error, limit, onTextChange, onSend }) {
   const suggestions = [
-    "Hi " + firstName + "! Are you free before my CA?",
+    "Hi " + otherUser.name + "! Are you free before my CA?",
     "Could we go through a past paper together?",
     "Is the session online or on campus?",
   ];
 
-  // Scroll to the newest message whenever the thread changes.
-  useEffect(() => {
-    if (threadRef.current) {
-      threadRef.current.scrollTop = threadRef.current.scrollHeight;
-    }
-  }, [thread.length, otherUser.id]);
-
-  // Clear the box when switching to a different chat.
-  useEffect(() => {
-    setText("");
-    setError("");
-  }, [otherUser.id]);
-
-  function send() {
-    const trimmed = text.trim();
-    if (trimmed === "") {
-      setError("Type a message first.");
-      return;
-    }
-    if (trimmed.length > MESSAGE_LIMIT) {
-      setError("Messages must be " + MESSAGE_LIMIT + " characters or fewer.");
-      return;
-    }
-    onSend(trimmed);
-    setText("");
-    setError("");
-  }
-
+  // Pressing Enter in the input, or clicking Send, submits the form.
   function handleSubmit(e) {
     e.preventDefault();
-    send();
-  }
-
-  // Enter sends, Shift+Enter makes a new line.
-  function handleKeyDown(e) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      send();
-    }
+    onSend();
   }
 
   function roleLabel(user) {
@@ -80,13 +39,13 @@ function ChatBox({ otherUser, thread, currentUserId, onSend }) {
         </div>
       </div>
 
-      <div className="chat-thread" ref={threadRef}>
+      <div className="chat-thread">
         {thread.length === 0 && (
           <div className="chat-empty">
             <p className="muted">No messages yet. Try one of these:</p>
             <div className="chat-suggestions">
               {suggestions.map((s) => (
-                <button key={s} type="button" className="chip" onClick={() => setText(s)}>
+                <button key={s} type="button" className="chip" onClick={() => onTextChange(s)}>
                   {s}
                 </button>
               ))}
@@ -101,7 +60,7 @@ function ChatBox({ otherUser, thread, currentUserId, onSend }) {
               <div className="bubble">
                 <p>{m.text}</p>
                 <span className="bubble-meta">
-                  {formatMessageTime(m.sentAt)}
+                  {m.timeLabel}
                   {mine && (m.read ? " · Seen" : " · Sent")}
                 </span>
               </div>
@@ -111,26 +70,20 @@ function ChatBox({ otherUser, thread, currentUserId, onSend }) {
       </div>
 
       <form className="chat-form" onSubmit={handleSubmit}>
-        <textarea
-          rows="2"
+        <input
           value={text}
           className={error ? "invalid" : ""}
-          placeholder={"Message " + firstName + "..."}
-          aria-label={"Message " + otherUser.name}
-          onChange={(e) => {
-            setText(e.target.value);
-            if (error) setError("");
-          }}
-          onKeyDown={handleKeyDown}
+          placeholder={"Message " + otherUser.name + "..."}
+          onChange={(e) => onTextChange(e.target.value)}
         />
         <button type="submit" className="btn btn-primary">
           Send
         </button>
       </form>
       <div className="chat-footer field-footer">
-        {error ? <span className="error-text">{error}</span> : <span className="hint">Enter to send · Shift+Enter for a new line</span>}
-        <span className={text.length > MESSAGE_LIMIT ? "char-count over" : "char-count"}>
-          {text.length}/{MESSAGE_LIMIT}
+        {error ? <span className="error-text">{error}</span> : <span className="hint">Press Enter or Send</span>}
+        <span className={text.length > limit ? "char-count over" : "char-count"}>
+          {text.length}/{limit}
         </span>
       </div>
     </section>

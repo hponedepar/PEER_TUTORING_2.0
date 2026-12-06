@@ -76,15 +76,17 @@ function App() {
   const requestCount = sessions.filter((s) => s.tutorId === CURRENT_TUTOR_ID && s.status === "Requested").length;
   const pendingTutorCount = tutorProfiles.filter((p) => p.status === "Pending").length;
 
-  const pages = [
-    { id: "home", label: "Home" },
-    { id: "book", label: "Book a Session" },
-    { id: "messages", label: "Messages", badge: countUnread() },
-    { id: "dashboard", label: "Tutor Dashboard", badge: requestCount },
-    { id: "admin", label: "Staff Panel", badge: pendingTutorCount },
-    { id: "styles", label: "Style Guide" },
-    // { id: "browse", label: "Find a Tutor" },
-  ];
+  // Member 2: only students see "Booking" in the nav.
+  const pages = [];
+  pages.push({ id: "home", label: "Home" });
+  if (currentUser.role === "student") {
+    pages.push({ id: "book", label: "Booking" });
+  }
+  pages.push({ id: "messages", label: "Messages", badge: countUnread() });
+  pages.push({ id: "dashboard", label: "Tutor Dashboard", badge: requestCount });
+  pages.push({ id: "admin", label: "Staff Panel", badge: pendingTutorCount });
+  pages.push({ id: "styles", label: "Style Guide" });
+  // pages.push({ id: "browse", label: "Find a Tutor" });
 
   function navigate(newPage) {
     setPage(newPage);
@@ -189,12 +191,23 @@ function App() {
   function switchUser(userId) {
     setCurrentUserId(userId);
     setSelectedChatId("");
+    // Tutors and staff can't book, so leave the Book page if they were on it.
+    if (findUser(userId).role !== "student" && page === "book") {
+      navigate("home");
+    }
     showToast("Now viewing as " + findUser(userId).name, "info");
   }
 
-  // Open the Messages page with a chat already selected (e.g. "Message tutor" button).
+  // When a chat is clicked: open it AND mark its messages as read, in one go.
+  function handleSelectChat(userId) {
+    setSelectedChatId(userId);
+    markConversationRead(userId);
+  }
+
+  // "Message tutor" button on the Book page: open that chat, mark it read, then go to Messages.
   function openChat(userId) {
     setSelectedChatId(userId);
+    markConversationRead(userId);
     navigate("messages");
   }
 
@@ -255,7 +268,7 @@ function App() {
       fromId: currentUserId,
       toId: toId,
       text: text,
-      sentAt: new Date().toISOString(),
+      timeLabel: "Just now",
       read: false,
     };
     setMessages((prevMessages) => [...prevMessages, newMessage]);
@@ -322,9 +335,8 @@ function App() {
         users={users}
         messages={messages}
         selectedChatId={selectedChatId}
-        onSelectChat={setSelectedChatId}
+        onSelectChat={handleSelectChat}
         onSend={sendMessage}
-        onRead={markConversationRead}
         onNavigate={navigate}
       />
     );

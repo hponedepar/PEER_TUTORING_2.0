@@ -10,7 +10,7 @@ import { formatDate } from "../data/helpers";
 const TOPIC_LIMIT = 60;
 const NOTES_LIMIT = 200;
 
-// Book a Session page (Member 2).
+// Booking page (Member 2).
 // The student picks a tutor, a module and a time slot, adds a topic, notes and reminders, then sends a request.
 // Props from App.js:
 //   currentUser, users, tutorProfiles, modules, assessments, slots, sessions - shared data
@@ -128,7 +128,7 @@ function BookPage({ currentUser, users, tutorProfiles, modules, assessments, slo
         errors.slot = "You already have a session at " + clash.startTime + " on " + formatDate(clash.date) + ". Pick another slot.";
       }
     }
-    if (topic.trim() === "") {
+    if (topic === "") {
       errors.topic = "Tell your tutor what topic you need help with.";
     } else if (topic.length > TOPIC_LIMIT) {
       errors.topic = "Topic must be " + TOPIC_LIMIT + " characters or fewer.";
@@ -204,7 +204,7 @@ function BookPage({ currentUser, users, tutorProfiles, modules, assessments, slo
       <div className="book-page">
         <div className="page-head">
           <h1>
-            Book a <em>session</em>
+            <em>Booking</em>
           </h1>
         </div>
         <EmptyState
@@ -251,7 +251,7 @@ function BookPage({ currentUser, users, tutorProfiles, modules, assessments, slo
               Message {b.tutorUser.name}
             </button>
             <button type="button" className="btn btn-primary" onClick={() => setLastBooking(null)}>
-              Book another session
+              Make another booking
             </button>
           </div>
         </section>
@@ -264,7 +264,7 @@ function BookPage({ currentUser, users, tutorProfiles, modules, assessments, slo
         <div className="page-head">
           <p className="eyebrow">Peer tutoring</p>
           <h1>
-            Book a <em>session</em>
+            <em>Booking</em>
           </h1>
           <p>Pick a time that works for you. The tutor will confirm it.</p>
         </div>
