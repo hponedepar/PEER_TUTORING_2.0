@@ -565,19 +565,34 @@ App  (state: sessions, reviews, assessments, slots)
 
 ## Part 4: Tutor Dashboard & Staff Panel (Member 4: Hpone Depar, 25037384)
 
-Full notes (features, component tree, data entities, every endpoint, contribution evidence): **[docs/member4-tutor-dashboard-staff-panel.md](docs/member4-tutor-dashboard-staff-panel.md)**
+I wrote more detailed notes in **[docs/member4-tutor-dashboard-staff-panel.md](docs/member4-tutor-dashboard-staff-panel.md)**.
 
-### What it covers
-The tools for the people who run tutoring. Peer tutors manage their free times and move sessions through Accepted, Completed or No-show. RP staff add, edit and remove CA dates and modules (next to Member 1's Tutors tab).
+### What I worked on
+My part is for the people who **run** the tutoring instead of the students. I built two pages:
 
-### Features
-| Page / component | Features |
+- **Tutor Dashboard:** where a peer tutor adds the times they are free, replies to students' requests, and marks sessions as done.
+- **Staff Panel:** where RP staff manage CA dates and modules. Member 1's Tutors tab (approving tutors) is also inside my Staff Panel.
+
+I think my part is important because students can't book anything until a tutor adds a free time first. So the booking, calendar and home page all depend on the data from my pages.
+
+### What users can do on my pages
+| Page / component | What I made it do |
 |---|---|
-| Tutor Dashboard (`TutorDashboardPage`) | "Logged in as" line. Tabs with counts: My free times, Student's request, Confirmed sessions. Session cards show the date, time, student, tutor, module and notes. **✅ Accept** a request; then **✅ Done** or **Student didn't come**. Finished sessions' times leave My free times. |
-| Free times (`SlotForm`) | Add (required fields, not in the past, end after start), edit (form fills in, "💾 Save changes" / Cancel), remove (a booked time's session becomes Cancelled). Booked times show who booked them. |
-| Staff Panel (`AdminPage`) | Tabs: Tutors (Member 1), CA dates, Modules. |
-| CA dates (`CaDateManager`) | Add, edit, remove. Module, title and date required; no duplicate title for the same module. |
-| Modules (`ModuleManager`) | Add (4-character unique code + name), edit the name (code locked), remove. |
+| Tutor Dashboard (`TutorDashboardPage`) | It shows who is logged in, and has three tabs with a count on each one: **My free times**, **Student's request** and **Confirmed sessions**. Each session card shows the date, time, student, tutor, module and the student's note, so the tutor knows exactly who they are meeting. The tutor can **✅ Accept** a request, and after the session click **✅ Done** or **Student didn't come**. Once a session is finished, its time is removed from My free times. |
+| My free times (`SlotForm`) | The tutor can **add** a free time (all boxes needed, no past dates, end time after start time), **edit** it (the form fills in and the button changes to "💾 Save changes", with a Cancel button) and **remove** it. If a student already booked that time, I change their session to Cancelled so they aren't left with a session that has no time. Booked times also show which student booked them. |
+| Staff Panel (`AdminPage`) | Three tabs: Tutors (Member 1), CA dates and Modules. |
+| CA dates (`CaDateManager`) | Staff can add, edit and remove CA dates. Module, title and date are required, and the same title can't be used twice for one module. The dates I add here show up on Member 3's Calendar and on the Home page. |
+| Modules (`ModuleManager`) | Staff can add a module (a unique 4-character code like C304, plus a name), edit its name and remove it. I locked the code box while editing, because CA dates use the code. |
+
+### How I built it (CA1 concepts)
+I tried to only use what we learned in Lessons 1–14:
+- **Components:** I split each form and list into its own component (`SlotForm`, `CaDateManager`, `ModuleManager`), so my pages just put them together. I reused `Tabs` on both pages, and `TutorSessionCard` for every session.
+- **Props:** my pages get the data and the functions from `App.js` as props. On the dashboard I also pass the Accept / Done buttons into `TutorSessionCard` using `children`.
+- **State:** each form has a `useState` for every input, plus `error` and `editingId`. I lifted the shared lists (`slots`, `sessions`, `modules`, `assessments`) up to `App.js`, because other members' pages need them too.
+- **Forms and validation:** I used controlled inputs, `event.preventDefault()`, an if / else-if chain to check the input, and an error message under the form.
+- **Lists:** every list uses `.map()` with a unique `key`.
+- **CRUD without changing state directly:** I used spread to add (`[...slots, newSlot]`), `.map()` to edit and `.filter()` to remove, so every change makes a new array.
+- **Conditional rendering:** I used a ternary for the tab content and the "Save changes" / "Add" button text, and `&&` for the Cancel button, the error message, notes and empty messages.
 
 ### Component tree (Part 4)
 ```
@@ -594,6 +609,8 @@ App  (state: users, modules, assessments, slots, sessions)
 ```
 
 ### Planned API endpoints (CA2)
+I wrote the endpoint each handler will call as a comment above it in `App.js`, so it will be easier to connect the backend in CA2.
+
 | Method | Path | Purpose | Request body | Response |
 |---|---|---|---|---|
 | PATCH | `/api/sessions/:id/status` | Accept / complete / no-show | `{ status }` | `200` + session; `400` invalid change |
@@ -607,10 +624,23 @@ App  (state: users, modules, assessments, slots, sessions)
 | PUT / DELETE | `/api/assessments/:id` | Edit / remove a CA date | `{ moduleCode, title, date }` | `200` assessment · `204` |
 
 ### Individual contribution (Member 4)
-- **Created:** Tutor Dashboard page, Staff Panel page, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, the Member 4 handlers in `App.js`, and the Module, Assessment and Slot tables.
-- **Code explanation (video):** _link_ (topic: CRUD logic for free times, CA dates and modules)
-- **Improvement after feedback/testing:** removing a row while editing it left the form stuck in "Save changes" mode, so `handleDelete` now leaves edit mode first. Finished sessions' times now leave My free times.
-- **Commit / file reference:** _commit hash(es)_
+- **What I created:** the Tutor Dashboard page, the Staff Panel page, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs` and `TutorSessionCard`, my handlers in `App.js`, and the Module, Assessment and Slot tables in `mockData.js`. I'm also the repo owner, so I merged everyone's branches into `main` and fixed the problems that came up when we put all the parts together.
+- **Code explanation (video):** _link_. I explain **`SlotForm`** and how it covers all four CRUD actions for a tutor's free times, and how the data is lifted up to `App.js` and changed with spread, `map` and `filter`.
+- **Improvements after testing:**
+  1. While testing, I found that if I removed a time I was editing, the form stayed stuck in "Save changes" mode for a time that didn't exist anymore. I fixed it in `handleDelete`, so it resets the form first.
+  2. Finished sessions (Done or No-show) still showed their time under My free times, which was confusing for the tutor. I filtered them out so only times that still matter are shown.
+  3. After merging everyone's parts, I noticed a review written in My Sessions didn't change the tutor's stars on Find a Tutor, because the reviews were saved in two different places. I connected them in `handleAddReview`.
+- **Commit / file reference:**
+
+  | Feature | Commit | Files |
+  |---|---|---|
+  | Reusable tabs | [f814052](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/f814052) | `Tabs.js` |
+  | Staff Panel with CA dates and Modules | [0fcc2e7](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/0fcc2e7) | `AdminPage.js`, `CaDateManager.js`, `ModuleManager.js` |
+  | Tutor Dashboard, free times and session actions | [1e9eed0](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/1e9eed0) | `TutorDashboardPage.js`, `SlotForm.js`, `TutorSessionCard.js` |
+  | Simplified to lesson-level code | [54d65d4](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/54d65d4) | all my files |
+  | Clean-up (`e` → `event`, removed leftover files) | [cb85477](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/cb85477) | all my files |
+  | Edit for slots, CA dates and modules; more info on session cards | [8cfb7a5](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/8cfb7a5) | `SlotForm.js`, `CaDateManager.js`, `ModuleManager.js`, `TutorSessionCard.js`, `TutorDashboardPage.js` |
+  | Merge fixes, reviews connected, team README | [e36b858](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/e36b858) | `App.js`, `mockData.js`, `index.css`, `README.md` |
 
 ---
 
@@ -621,4 +651,4 @@ The team used an AI assistant (Claude) to help draft parts of the code and this 
 - **Part 1:** code and documentation drafted with AI help; reviewed and tested by Member 1.
 - **Part 2:** _ Used claude to draft documentations of CA specs to know more better in understanding writing the code, also Used claude to test any errors and bugs found in my code
 - **Part 3:** _Member 3 to describe_
-- **Part 4:** components and documentation drafted with AI help, based on the team's prototype design; reviewed and tested by Member 4.
+- **Part 4:** I used Claude to help draft my components and documentation from our team's prototype design,and to help merge everyone's branches and find bugs. I reviewed and tested my code, I used chatGPT to explain some logic that i had difficulty to understand step by step so that I can explain and change every part of it.
