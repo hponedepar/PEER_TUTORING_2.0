@@ -1,4 +1,4 @@
-# Lesson-compliance changes (C304 L01 to L13)
+# Member 1: lesson-compliance changes (C304 L01 to L13)
 
 Rule used: React features only from the lessons (function components, JSX, props with
 destructuring and default values, children, fragments, if / ternary / && rendering,
@@ -31,6 +31,8 @@ string methods like trim / toLowerCase / includes / split, Number, Math).
 | components/StaffTutorsTab.js | `autoFocus` (moves the cursor through the DOM) | Removed |
 | data/seedData.js | `.find()` | `.filter(...)[0]` |
 
+Also removed the unused `StaffPanelPage.js` and `StyleGuidePage.js`.
+
 Comments explaining each section were added to every file above, plus index.js,
 Header.js, Avatar.js, EmptyState.js, Footer.js, StatusBadge.js and HomePage.js.
 
@@ -47,11 +49,6 @@ JavaScript methods that the lessons do not show:
 - App.js "Member 4" handlers: use `setX([...x, item])` without the setter callback (works fine)
 
 None of them use extra hooks or libraries.
-
-## Delete before pushing
-
-- src/pages/StaffPanelPage.js (old Part 1 Staff Panel, replaced by AdminPage, not imported anywhere)
-- src/pages/StyleGuidePage.js (removed earlier, not imported anywhere)
 
 ## Checks run
 
