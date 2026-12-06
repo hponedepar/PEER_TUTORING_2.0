@@ -54,10 +54,10 @@ Data is mock data in `src/data/mockData.js`, so every change resets when the pag
 
 | Member | Name / Student ID | Part | Pages and components they own |
 | --- | --- | --- | --- |
-| 1 | Rikka / _ID_ | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
-| 2 | Alvin / _ID_ | Booking, reminders and chat | `BookPage`, `MessagesPage`, `SlotPicker`, `CaHint`, `ChatBox`, `ConversationList`, Message table |
+| 1 | Min Thuka / 25040239 | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
+| 2 | Lin Htut Win / 25038212 | Booking, reminders and chat | `BookPage`, `MessagesPage`, `SlotPicker`, `CaHint`, `ChatBox`, `ConversationList`, Message table |
 | 3 | Khaing Khant Zaw / 25038301 | Sessions, ratings and calendar | `MySessionsPage`, `CalendarPage`, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, Home page numbers, Review table |
-| 4 | _Name / ID_ | Tutor Dashboard and Staff Panel | `TutorDashboardPage`, `AdminPage`, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, Module / Assessment / Slot tables |
+| 4 | Hpone Depar / 25037384 | Tutor Dashboard and Staff Panel | `TutorDashboardPage`, `AdminPage`, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, Module / Assessment / Slot tables |
 
 Shared by everyone: `App.js` (each member's state and handlers are in a commented section), `index.css` (design system), `Toast`, `StatusBadge`, `Avatar`, `EmptyState`, `Footer`, `HomePage`.
 
@@ -264,7 +264,7 @@ _Optional: add screenshots of Home, Find a Tutor, Booking, My Sessions, Calendar
 
 ---
 
-## Part 1: Registration & tutor approval (Member 1: Rikka)
+## Part 1: Registration & tutor approval (Member 1: Min Thuka, 25040239)
 
 ### What it covers
 Students and tutors register and log in. Only staff can open the Staff Panel, and only tutors can open the Tutor Dashboard. New tutors wait as **Pending** until staff approve them. Approved tutors appear in **Find a Tutor**, and anyone can open a tutor's **Profile**.
@@ -390,7 +390,7 @@ In CA1 the login and staff check happen in the browser only. In CA2 the server w
 
 ---
 
-## Part 2: Booking, reminders & chat (Member 2: Alvin)
+## Part 2: Booking, reminders & chat (Member 2: Lin Htut Win, 25038212)
 
 > _Drafted from the code. Member 2: check it and fill in the blanks._
 
@@ -511,7 +511,7 @@ App  (state: sessions, reviews, assessments, slots)
 
 ---
 
-## Part 4: Tutor Dashboard & Staff Panel (Member 4: _name_)
+## Part 4: Tutor Dashboard & Staff Panel (Member 4: Hpone Depar, 25037384)
 
 Full notes (features, component tree, data entities, every endpoint, contribution evidence): **[docs/member4-tutor-dashboard-staff-panel.md](docs/member4-tutor-dashboard-staff-panel.md)**
 
