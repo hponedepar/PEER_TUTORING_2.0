@@ -138,15 +138,12 @@ export const initialSlots = [
   { id: "s6", tutorId: "u4", date: "2026-12-05", startTime: "09:00", endTime: "10:30", isBooked: true },
   { id: "s7", tutorId: "u3", date: "2026-11-18", startTime: "11:00", endTime: "12:00", isBooked: true },
 
-  // ==================== MEMBER 2 (Alvin) START: extra open slots s8-s13 ====================
-  // Added so students can test booking on the Booking page.
-  { id: "s8", tutorId: "u3", date: "2026-12-01", startTime: "14:00", endTime: "15:00", isBooked: false },
-  { id: "s9", tutorId: "u3", date: "2026-12-05", startTime: "13:00", endTime: "14:00", isBooked: false },
-  { id: "s10", tutorId: "u3", date: "2026-12-10", startTime: "15:00", endTime: "16:00", isBooked: false },
-  { id: "s11", tutorId: "u4", date: "2026-12-01", startTime: "09:00", endTime: "10:00", isBooked: false },
-  { id: "s12", tutorId: "u4", date: "2026-12-02", startTime: "15:00", endTime: "16:00", isBooked: false },
-  { id: "s13", tutorId: "u4", date: "2026-12-08", startTime: "10:00", endTime: "11:00", isBooked: false },
-  // ==================== MEMBER 2 (Alvin) END: extra open slots s8-s13 ====================
+  // ==================== MEMBER 2 (Alvin) START: extra open slots s8-s13 =============
+
+  // Added by Member 3: slots (s14-s16; renumbered so they don't clash with Member 2's s8-s13) for Aisha's past sessions (to test My Sessions + reviews)
+  { id: "s14", tutorId: "u4", date: "2026-11-20", startTime: "14:00", endTime: "15:00", isBooked: true },
+  { id: "s15", tutorId: "u3", date: "2026-11-26", startTime: "10:00", endTime: "11:00", isBooked: true },
+  { id: "s16", tutorId: "u4", date: "2026-11-27", startTime: "16:00", endTime: "17:00", isBooked: false },
 ];
 
 // ---------------------------------------------------------------------------
@@ -160,6 +157,21 @@ export const initialSessions = [
   { id: "ses4", studentId: "u2", tutorId: "u3", slotId: "s1", moduleCode: "C304", topic: "useState basics", notes: "", status: "Completed", cancelReason: "", lastReminderAt: "" },
   { id: "ses5", studentId: "u1", tutorId: "u3", slotId: "s7", moduleCode: "C304", topic: "Lists and keys", notes: "", status: "No-show", cancelReason: "", lastReminderAt: "" },
   { id: "ses6", studentId: "u2", tutorId: "u4", slotId: "s6", moduleCode: "C235", topic: "SQL joins", notes: "", status: "Accepted", cancelReason: "", lastReminderAt: "" },
+  // Added by Member 3: Aisha's past sessions so every My Sessions tab has data
+  { id: "ses7", studentId: "u1", tutorId: "u4", slotId: "s14", moduleCode: "C235", topic: "Normalisation", notes: "", status: "Completed", cancelReason: "", lastReminderAt: "" },
+  { id: "ses8", studentId: "u1", tutorId: "u3", slotId: "s15", moduleCode: "C304", topic: "Conditional rendering", notes: "When to use && vs ternary?", status: "Completed", cancelReason: "", lastReminderAt: "" },
+  { id: "ses9", studentId: "u1", tutorId: "u4", slotId: "s16", moduleCode: "C235", topic: "ER diagrams", notes: "", status: "Cancelled", cancelReason: "Declined by tutor: clashes with my lab test", lastReminderAt: "" },
+];
+
+// ---------------------------------------------------------------------------
+// Member 3 – Sessions, ratings & calendar
+// ---------------------------------------------------------------------------
+
+// Review table. One review per completed session (sessionId links them).
+// rating: 1-5 stars, comment: 10-300 characters.
+export const initialReviews = [
+  { id: "r1", sessionId: "ses4", tutorId: "u3", studentId: "u2", rating: 5, comment: "Explained useState really clearly with examples!", createdAt: "2026-11-24" },
+  { id: "r2", sessionId: "ses8", tutorId: "u3", studentId: "u1", rating: 4, comment: "Helpful, now I know when to use && or a ternary.", createdAt: "2026-11-26" },
 ];
 
 // ---------------------------------------------------------------------------

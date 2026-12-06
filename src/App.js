@@ -29,6 +29,9 @@ import ProfilePage from "./pages/ProfilePage";
 // Member 2 (Alvin): Booking and Messages
 import BookPage from "./pages/BookPage";
 import MessagesPage from "./pages/MessagesPage";
+// Member 3: My Sessions and Calendar
+import MySessionsPage from "./pages/MySessionsPage";
+import CalendarPage from "./pages/CalendarPage";
 
 // Mock data (no backend in CA1). Each array is shaped like a future database table.
 import {
@@ -39,6 +42,7 @@ import {
   initialSlots,
   initialSessions,
   initialMessages, // Member 2 (Alvin): starter chat messages
+  initialReviews, // Member 3: session reviews
 } from "./data/mockData";
 import { AVATAR_COLOURS } from "./data/seedData";
 
@@ -72,6 +76,9 @@ function App() {
   const [selectedTutorId, setSelectedTutorId] = useState("");
   const [selectedChatId, setSelectedChatId] = useState("");
   // ==================== MEMBER 2 (Alvin) END: state ====================
+
+  // Member 3: reviews students leave after a completed session
+  const [reviews, setReviews] = useState(initialReviews);
 
   // ---------------------------------------------------------------------------
   // 2. DERIVED VALUES (Lesson 13: derived state)
@@ -119,6 +126,13 @@ function App() {
   ];
   if (currentUser && currentUser.role === "student") {
     pages.push({ id: "book", label: "Booking" }); // Member 2 (Alvin): only students can book
+    pages.push({ id: "mySessions", label: "My Sessions" }); // Member 3: a student's own sessions
+  }
+  if (currentUser) {
+    // Member 3: Calendar shows the user's sessions, open slots and ALL CA dates.
+    // It reads the same `assessments` state as the Staff Panel, so a CA date
+    // added or edited there appears in the calendar straight away.
+    pages.push({ id: "calendar", label: "Calendar" });
   }
   if (currentUser) {
     pages.push({ id: "messages", label: "Messages", badge: unreadCount }); // Member 2 (Alvin)
@@ -422,6 +436,35 @@ function App() {
   }
   // ==================== MEMBER 2 (Alvin) END: booking + messages handlers ====================
 
+  // =========================================================================
+  // Member 3 – My Sessions handlers (student side)
+  // =========================================================================
+
+  // Cancel a session (CA2: PATCH /api/sessions/:id/status { status: "Cancelled", cancelReason })
+  function handleCancelSession(sessionId, reason) {
+    const session = sessions.filter((s) => s.id === sessionId)[0];
+    changeSession(sessionId, { status: "Cancelled", cancelReason: `Cancelled by you: ${reason}` });
+    // Free the slot again so another student can book it.
+    setSlots(slots.map((slot) => (slot.id === session.slotId ? { ...slot, isBooked: false } : slot)));
+    showToast("Session cancelled. Your tutor has been told and the slot is open again.", "info");
+  }
+
+  // Add a review (CA2: POST /api/reviews { sessionId, rating, comment })
+  function handleAddReview(sessionId, rating, comment) {
+    const session = sessions.filter((s) => s.id === sessionId)[0];
+    const newReview = {
+      id: `r${Date.now()}`,
+      sessionId: sessionId,
+      tutorId: session.tutorId,
+      studentId: currentUserId,
+      rating: rating,
+      comment: comment,
+      createdAt: TODAY,
+    };
+    setReviews([...reviews, newReview]);
+    showToast("Thanks! Your review helps other juniors pick a tutor.");
+  }
+
   // ---------------------------------------------------------------------------
   // 4. CHOOSE WHICH PAGE TO SHOW
   // JSX cannot hold an if statement, so we use if / else OUTSIDE the JSX and
@@ -459,13 +502,13 @@ function App() {
         onToast={showToast}
       />
     );
-  } else if ((page === "book" || page === "messages") && !currentUser) {
-    // Member 2's pages need someone logged in
+  } else if ((page === "book" || page === "messages" || page === "mySessions" || page === "calendar") && !currentUser) {
+    // Member 2's and Member 3's pages need someone logged in
     content = (
       <EmptyState
         icon="🔒"
         title="Log in first"
-        message="Log in to book sessions and send messages."
+        message="Log in to book sessions, send messages and see your sessions."
         actionLabel="Log in"
         onAction={() => navigate("login")}
       />
@@ -499,6 +542,34 @@ function App() {
         onSelectChat={handleSelectChat}
         onSend={sendMessage}
         onNavigate={navigate}
+      />
+    );
+  } else if (page === "mySessions") {
+    // Member 3: the logged-in student's sessions, cancel and review
+    content = (
+      <MySessionsPage
+        studentUser={currentUser}
+        users={users}
+        tutorProfiles={tutorProfiles}
+        modules={modules}
+        slots={slots}
+        sessions={sessions}
+        reviews={reviews}
+        onCancel={handleCancelSession}
+        onAddReview={handleAddReview}
+      />
+    );
+  } else if (page === "calendar") {
+    // Member 3: month calendar (uses the shared `assessments` from the Staff Panel)
+    content = (
+      <CalendarPage
+        studentUser={currentUser}
+        users={users}
+        tutorProfiles={tutorProfiles}
+        modules={modules}
+        slots={slots}
+        sessions={sessions}
+        assessments={assessments}
       />
     );
   } else if (page === "dashboard" && !isTutor) {
@@ -558,7 +629,17 @@ function App() {
       />
     );
   } else {
-    content = <HomePage onNavigate={navigate} />;
+    // Member 3: the Home page numbers and "Upcoming CAs" come from the shared data
+    content = (
+      <HomePage
+        tutorProfiles={tutorProfiles}
+        modules={modules}
+        slots={slots}
+        sessions={sessions}
+        assessments={assessments}
+        onNavigate={navigate}
+      />
+    );
   }
 
   // ---------------------------------------------------------------------------
