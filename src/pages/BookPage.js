@@ -14,13 +14,6 @@ const TOPIC_LIMIT = 60;
 const NOTES_LIMIT = 200;
 
 // Booking page (Member 2).
-// The student picks a tutor, a module and a time slot, adds a topic, notes and reminders, then sends a request.
-// Props from App.js:
-//   currentUser, users, tutorProfiles, modules, assessments, slots, sessions - shared data
-//   selectedTutorId / onSelectTutor - which tutor profile is chosen (kept in App so other pages can set it)
-//   onBook(booking)  - creates the session; returns true if it worked
-//   onMessage(id)    - opens the Messages page with that user
-//   onNavigate(page) - switch page
 function BookPage({ currentUser, users, tutorProfiles, modules, assessments, slots, sessions, selectedTutorId, onSelectTutor, onBook, onMessage, onNavigate }) {
   const [moduleCode, setModuleCode] = useState("");
   const [slotId, setSlotId] = useState("");
