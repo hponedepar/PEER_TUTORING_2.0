@@ -18,6 +18,7 @@ import {
   initialAssessments,
   initialSlots,
   initialSessions,
+  initialReviews,
 } from "./data/mockData";
 
 // Starter shell. Add your page to `pages` below and it appears in the nav.
@@ -39,6 +40,7 @@ function App() {
   const [assessments, setAssessments] = useState(initialAssessments);
   const [slots, setSlots] = useState(initialSlots);
   const [sessions, setSessions] = useState(initialSessions);
+  const [reviews, setReviews] = useState(initialReviews);
 
   const myTutorProfile = tutorProfiles.find((p) => p.id === CURRENT_TUTOR_ID);
   const tutorUser = users.find((u) => u.id === myTutorProfile.userId);
@@ -166,6 +168,22 @@ function App() {
     showToast("Session cancelled. Your tutor has been told and the slot is open again.", "info");
   }
 
+  // POST /api/reviews  { sessionId, rating, comment }
+  function handleAddReview(sessionId, rating, comment) {
+    const session = sessions.find((s) => s.id === sessionId);
+    const newReview = {
+      id: `r${Date.now()}`,
+      sessionId: sessionId,
+      tutorId: session.tutorId,
+      studentId: CURRENT_STUDENT_ID,
+      rating: rating,
+      comment: comment,
+      createdAt: TODAY,
+    };
+    setReviews([...reviews, newReview]);
+    showToast("Thanks! Your review helps other juniors pick a tutor.");
+  }
+
   // ----- Page switching (React Router will replace this in CA2) -----
   let content;
   if (page === "styles") {
@@ -212,7 +230,9 @@ function App() {
         modules={modules}
         slots={slots}
         sessions={sessions}
+        reviews={reviews}
         onCancel={handleCancelSession}
+        onAddReview={handleAddReview}
       />
     );
   } else {

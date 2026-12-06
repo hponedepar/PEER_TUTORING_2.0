@@ -2,6 +2,7 @@ import { useState } from "react";
 import Tabs from "../components/Tabs";
 import EmptyState from "../components/EmptyState";
 import SessionCard from "../components/SessionCard";
+import ReviewForm from "../components/ReviewForm";
 import { TODAY } from "../data/mockData";
 import { getUser, getModule } from "../data/helpers";
 
@@ -13,13 +14,25 @@ const EMPTY_TEXT = {
 };
 
 // Member 3 – the STUDENT's own sessions, split into tabs.
-function MySessionsPage({ studentUser, users, tutorProfiles, modules, slots, sessions, onCancel }) {
+function MySessionsPage({
+  studentUser,
+  users,
+  tutorProfiles,
+  modules,
+  slots,
+  sessions,
+  reviews,
+  onCancel,
+  onAddReview,
+}) {
   // Which tab is open: "upcoming" | "completed" | "cancelled"
   const [activeTab, setActiveTab] = useState("upcoming");
   // Id of the session the student is cancelling (shows the reason box), or null
   const [cancellingId, setCancellingId] = useState(null);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
+  // Id of the completed session the student is rating (shows the review form), or null
+  const [ratingId, setRatingId] = useState(null);
 
   // ----- Lookups: turn an id into the full record -----
   function findSlot(slotId) {
@@ -72,6 +85,12 @@ function MySessionsPage({ studentUser, users, tutorProfiles, modules, slots, ses
     setCancellingId(null);
   }
 
+  // ----- Rate a completed session -----
+  function submitReview(sessionId, rating, comment) {
+    onAddReview(sessionId, rating, comment);
+    setRatingId(null);
+  }
+
   // The buttons under each card depend on the session's status.
   function renderActions(session) {
     if (session.status === "Requested" || session.status === "Accepted") {
@@ -116,7 +135,43 @@ function MySessionsPage({ studentUser, users, tutorProfiles, modules, slots, ses
       );
     }
 
-    // Other statuses have no buttons yet (rating comes in a later step)
+    if (session.status === "Completed") {
+      // One review per session: if it is already rated, show the review instead of the button
+      const myReview = reviews.find((r) => r.sessionId === session.id);
+      if (myReview) {
+        return (
+          <div className="your-review">
+            <span className="stars">
+              <span className="stars-icons">
+                {"★".repeat(myReview.rating)}
+                {"☆".repeat(5 - myReview.rating)}
+              </span>
+              <span className="stars-number">Your review</span>
+            </span>
+            <p>"{myReview.comment}"</p>
+          </div>
+        );
+      }
+
+      if (ratingId === session.id) {
+        const tutor = findTutorUser(session.tutorId);
+        return (
+          <ReviewForm
+            tutorName={tutor ? tutor.name.split(" ")[0] : "your tutor"}
+            onSubmit={(rating, comment) => submitReview(session.id, rating, comment)}
+            onCancel={() => setRatingId(null)}
+          />
+        );
+      }
+
+      return (
+        <button className="btn btn-primary btn-sm" onClick={() => setRatingId(session.id)}>
+          ⭐ Rate this session
+        </button>
+      );
+    }
+
+    // Cancelled and No-show sessions have no buttons
     return null;
   }
 
