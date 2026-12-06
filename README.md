@@ -625,7 +625,6 @@ I wrote the endpoint each handler will call as a comment above it in `App.js`, s
 
 | Method | Path | Purpose | Request body | Response |
 |---|---|---|---|---|
-
 | PATCH | `/api/sessions/:id/status` | Accept / complete / no-show | `{ status }` | `200` + session; `400` invalid change |
 | GET | `/api/tutors/:id/slots` | A tutor's free times | none | `200` + array of slots |
 | POST | `/api/slots` | Add a free time | `{ date, startTime, endTime }` | `201` + slot; `400` past date / end before start |
