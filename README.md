@@ -1,4 +1,4 @@
-# PeerTutor RP: starter template (v0.2)
+# PeerTutor RP: starter template (v2.0)
 
 This is the team's React app with the shared **comic-book design system**. It currently contains the Home page and Member 4's Tutor Dashboard and Staff Panel. Build your pages on top of it.
 
