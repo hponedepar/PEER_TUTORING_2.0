@@ -260,6 +260,18 @@ Session status: `Requested` → `Accepted` → `Completed` / `No-show`, or `Canc
 | 3 | `GET /api/sessions/mine`, `PATCH /api/sessions/:id/status` (cancel), `GET /api/reviews`, `POST /api/reviews` |
 | 4 | `PATCH /api/sessions/:id/status`, `GET /api/tutors/:id/slots`, `POST/PUT/DELETE /api/slots`, `GET/POST/PUT/DELETE /api/modules`, `GET/POST/PUT/DELETE /api/assessments` |
 
+#### Planned integrations (CA2)
+| Tool | What it will do | How it connects |
+|---|---|---|
+| **n8n** (workflow automation) | Send the booking reminders the student chose (email / SMS, "1 day before" etc.), and notify the student when a tutor accepts or declines | When a session is created or its status changes, our backend calls an n8n webhook. n8n waits until the reminder time, then sends the email / SMS |
+| **Botpress** (chatbot) | A "PeerTutor Assistant" chat in Messages that answers common questions (how booking works, CA dates, cancellation rules) and can suggest open slots | The Messages page sends the student's text to our backend, which forwards it to Botpress and returns the bot's reply as a message |
+
+| Method | Path | Purpose | Request body | Response |
+|---|---|---|---|---|
+| POST | `/api/reminders` | Our backend schedules a reminder (forwards to the n8n webhook) | `{ sessionId, email, sms, timing }` | `201` + `{ reminderId, sendAt }` |
+| POST | `<n8n-url>/webhook/session-reminder` | n8n workflow trigger (called by our backend, not the React app) | `{ sessionId, studentName, studentEmail, tutorName, date, startTime, channels, timing }` | `200` |
+| POST | `/api/chatbot/messages` | Send a message to the PeerTutor Assistant (backend forwards to Botpress) | `{ text }` | `200` + `{ reply, suggestions }` |
+
 Full tables (method, path, purpose, body, response) are in each part's section below. In CA2 the server will check the login token and the user's role on every route, and repeat all the form validation.
 
 ## 11. Design rules
