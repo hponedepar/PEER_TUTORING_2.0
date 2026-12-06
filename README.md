@@ -519,7 +519,7 @@ App  (state: sessions, slots, messages, selectedTutorId, selectedChatId)
 
 ### Individual contribution (Member 2)
 - **Created:** Booking page, Messages page, `SlotPicker`, `CaHint`, `ConversationList`, `ChatBox`, the booking and message handlers in `App.js`, and the Message table.
-- **Code explanation (video):** [Watch my video](c:\Users\linht\OneDrive - Republic Polytechnic\Republic Polytechnic\AY2026 Semester 2\C304\CA1\25038212_C304_CA1_Video.mp4) (topic: the booking flow: form state, `validate()` and `findClash()` in `BookPage.js`, then `bookSession()` in `App.js`)
+- **Code explanation (video):** [Watch my video](https://myrp-my.sharepoint.com/:v:/g/personal/25038212_myrp_edu_sg/IQCzpgRRPvt_SIs3jUmMWRp4Ae22O7Pbmi4ZqSamhHY7PN8?e=dNbzvL&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D) (topic: the booking flow: form state, `validate()` and `findClash()` in `BookPage.js`, then `bookSession()` in `App.js`)
 - **Improvement after feedback/testing:** while testing as different users, I found tutors and staff could still open the Booking page and make bookings, which doesn't fit their role. The Booking nav link is now only added when the logged-in user is a student, and non-students who reach the page see a "Booking is for students" message.
 - **Commit / file reference:**
   | Feature | Commit | Files |
