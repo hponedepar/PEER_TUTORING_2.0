@@ -20,7 +20,7 @@ I built the **tools for the people who run tutoring**: peer tutors and RP staff.
 
 | Feature | What the user can do |
 | --- | --- |
-| Tutor dashboard | See who is logged in (mock login: tutor **Marcus Ong**). Switch between **My free times / Student's request / Confirmed sessions**; each tab shows how many items it has. |
+| Tutor dashboard | See who is logged in (uses Member 1's login, e.g. tutor **24011111** Marcus Ong). Switch between **My free times / Student's request / Confirmed sessions**; each tab shows how many items it has. |
 | Session cards | Each card shows the topic, a status badge, the **date and time**, the **student's name**, the **tutor's name**, the **module code and name**, and the student's note (if any). |
 | Session actions | **✅ Accept** a request (it moves to Confirmed). Then **✅ Done** or **Student didn't come**; the session leaves the Confirmed list and its time leaves My free times. |
 | Free times (CRUD) | **Add** a free time (required fields, not in the past, end after start). **Edit** any time (the form fills in, button becomes "💾 Save changes", **Cancel** to stop). **Remove** a time; if a student booked it, their session is marked **Cancelled**. Booked times show who booked them and for what. |
