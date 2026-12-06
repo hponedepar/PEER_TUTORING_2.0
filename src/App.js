@@ -69,6 +69,8 @@ function App() {
   // ----- Part 1: who is logged in, and whose profile is open -----
   const [currentUserId, setCurrentUserId] = useState(null); // null = logged out
   const [viewedUserId, setViewedUserId] = useState(null); // whose profile is open (null = my own)
+  // The page the profile was opened from ("browse" or "admin"), so its Back button returns there.
+  const [profileBackPage, setProfileBackPage] = useState("browse");
 
   // ==================== MEMBER 2 (Alvin) START: state ====================
   const [messages, setMessages] = useState(initialMessages);
@@ -237,6 +239,7 @@ function App() {
   // Open someone else's profile (from Find a Tutor or the Staff Panel).
   function openProfile(id) {
     setViewedUserId(id);
+    setProfileBackPage(page); // remember where we came from (Find a Tutor or Staff Panel)
     setToast(null);
     setPage("profile");
   }
@@ -504,6 +507,7 @@ function App() {
         modules={modules}
         userId={profileUserId}
         currentUserId={currentUserId}
+        backPage={profileBackPage}
         onUpdateUser={updateUser}
         onNavigate={navigate}
         onToast={showToast}

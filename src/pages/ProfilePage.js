@@ -9,6 +9,7 @@
 //   modules       = the module list (to show "C304 Cloud Development")
 //   userId        = id of the user whose profile to show
 //   currentUserId = id of the logged-in user (null when logged out)
+//   backPage      = page the Back button returns to: "browse" (default) or "admin"
 //   onUpdateUser  = function(id, changes) from App that saves changes to a user
 //   onNavigate    = function from App to switch page
 //   onToast       = function from App to show a feedback message
@@ -25,7 +26,7 @@ const BIO_MAX = 300;
 // The five star positions, used to draw each review's stars.
 const STAR_POSITIONS = [1, 2, 3, 4, 5];
 
-function ProfilePage({ users, modules, userId, currentUserId, onUpdateUser, onNavigate, onToast }) {
+function ProfilePage({ users, modules, userId, currentUserId, backPage = "browse", onUpdateUser, onNavigate, onToast }) {
   // ---------------------------------------------------------------------------
   // STATE (only for the "Edit bio" form)
   // ---------------------------------------------------------------------------
@@ -69,6 +70,12 @@ function ProfilePage({ users, modules, userId, currentUserId, onUpdateUser, onNa
   let detailsLine = `Year ${user.year} · ${user.diploma} · Joined ${user.joined}`;
   if (isStaff) {
     detailsLine = `Joined ${user.joined}`;
+  }
+
+  // Text for the Back button: staff who came from the Staff Panel go back there.
+  let backLabel = "← Back to tutors";
+  if (backPage === "admin") {
+    backLabel = "← Back to Staff Panel";
   }
 
   // ---------------------------------------------------------------------------
@@ -136,8 +143,8 @@ function ProfilePage({ users, modules, userId, currentUserId, onUpdateUser, onNa
             </button>
           )}
           {!isMine && (
-            <button className="btn btn-link" onClick={() => onNavigate("browse")}>
-              ← Back to tutors
+            <button className="btn btn-link" onClick={() => onNavigate(backPage)}>
+              {backLabel}
             </button>
           )}
         </div>
