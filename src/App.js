@@ -359,7 +359,7 @@ function App() {
 
   // POST /api/sessions  { slotId, moduleCode, topic, notes, reminders }
   // Create a new session with status "Requested" and mark its slot as booked.
-  function bookSession(booking) {
+  function bookSession(booking) { 
     let slot = null;
     for (let i = 0; i < slots.length; i++) {
       if (slots[i].id === booking.slotId) slot = slots[i];
