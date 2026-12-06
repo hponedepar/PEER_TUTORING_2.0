@@ -8,6 +8,7 @@ import HomePage from "./pages/HomePage";
 import StyleGuidePage from "./pages/StyleGuidePage";
 import TutorDashboardPage from "./pages/TutorDashboardPage";
 import AdminPage from "./pages/AdminPage";
+// Member 2 (Alvin): my two pages
 import BookPage from "./pages/BookPage";
 import MessagesPage from "./pages/MessagesPage";
 
@@ -19,7 +20,7 @@ import {
   initialAssessments,
   initialSlots,
   initialSessions,
-  initialMessages,
+  initialMessages, // Member 2 (Alvin): starter chat messages
 } from "./data/mockData";
 
 // Starter shell. Add your page to `pages` below and it appears in the nav.
@@ -41,7 +42,7 @@ function App() {
   const [slots, setSlots] = useState(initialSlots);
   const [sessions, setSessions] = useState(initialSessions);
 
-  // ----- Member 2: booking + messages -----
+  // ==================== MEMBER 2 (Alvin) START: state + helpers ====================
   const [messages, setMessages] = useState(initialMessages);
   // No login in CA1: the "Viewing as" dropdown in the header switches who is logged in.
   const [currentUserId, setCurrentUserId] = useState("u1");
@@ -67,6 +68,7 @@ function App() {
   }
 
   const currentUser = findUser(currentUserId);
+  // ==================== MEMBER 2 (Alvin) END: state + helpers ====================
 
   const myTutorProfile = tutorProfiles.find((p) => p.id === CURRENT_TUTOR_ID);
   const tutorUser = users.find((u) => u.id === myTutorProfile.userId);
@@ -76,7 +78,9 @@ function App() {
   const requestCount = sessions.filter((s) => s.tutorId === CURRENT_TUTOR_ID && s.status === "Requested").length;
   const pendingTutorCount = tutorProfiles.filter((p) => p.status === "Pending").length;
 
-  // Member 2: only students see "Booking" in the nav.
+  // ==================== MEMBER 2 (Alvin) START: nav list ====================
+  // I changed the nav list to use push so "Booking" is only added for students,
+  // and "Messages" shows my unread badge. The other links belong to their owners.
   const pages = [];
   pages.push({ id: "home", label: "Home" });
   if (currentUser.role === "student") {
@@ -86,6 +90,7 @@ function App() {
   pages.push({ id: "dashboard", label: "Tutor Dashboard", badge: requestCount });
   pages.push({ id: "admin", label: "Staff Panel", badge: pendingTutorCount });
   pages.push({ id: "styles", label: "Style Guide" });
+  // ==================== MEMBER 2 (Alvin) END: nav list ====================
   // pages.push({ id: "browse", label: "Find a Tutor" });
 
   function navigate(newPage) {
@@ -183,9 +188,7 @@ function App() {
     showToast("CA date removed.", "info");
   }
 
-  // =========================================================================
-  // Member 2 – Booking and messages handlers
-  // =========================================================================
+  // ==================== MEMBER 2 (Alvin) START: booking + messages handlers ====================
 
   // Switch the pretend logged-in user. Clear the open chat because it belonged to the old user.
   function switchUser(userId) {
@@ -288,6 +291,7 @@ function App() {
     }
     setMessages(updated);
   }
+  // ==================== MEMBER 2 (Alvin) END: booking + messages handlers ====================
 
   // ----- Page switching (React Router will replace this in CA2) -----
   let content;
@@ -312,6 +316,7 @@ function App() {
       />
     );
   } else if (page === "book") {
+    // Member 2 (Alvin): Booking page
     content = (
       <BookPage
         currentUser={currentUser}
@@ -329,6 +334,7 @@ function App() {
       />
     );
   } else if (page === "messages") {
+    // Member 2 (Alvin): Messages page
     content = (
       <MessagesPage
         currentUser={currentUser}
@@ -361,6 +367,7 @@ function App() {
 
   return (
     <div className="app">
+      {/* Member 2 (Alvin): users, currentUserId and onSwitchUser are for my "Viewing as" switch */}
       <Header
         pages={pages}
         page={page}

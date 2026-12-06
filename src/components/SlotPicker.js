@@ -1,3 +1,6 @@
+// MEMBER 2 (Alvin): slot buttons used by the Booking page (whole file)
+// Part of my allocation: Booking, reminders & chat.
+
 import { formatDate } from "../data/helpers";
 
 // Grid of a tutor's time slots. Taken slots are greyed out and can't be clicked.

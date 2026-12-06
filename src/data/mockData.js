@@ -55,13 +55,15 @@ export const initialSlots = [
   { id: "s6", tutorId: "t2", date: "2026-12-05", startTime: "09:00", endTime: "10:30", isBooked: true },
   { id: "s7", tutorId: "t1", date: "2026-11-18", startTime: "11:00", endTime: "12:00", isBooked: true },
 
-  // Member 2 added a few open slots so students can test booking on the Book a Session page.
+  // ==================== MEMBER 2 (Alvin) START: extra open slots s8-s13 ====================
+  // Added so students can test booking on the Booking page.
   { id: "s8", tutorId: "t1", date: "2026-12-01", startTime: "14:00", endTime: "15:00", isBooked: false },
   { id: "s9", tutorId: "t1", date: "2026-12-05", startTime: "13:00", endTime: "14:00", isBooked: false },
   { id: "s10", tutorId: "t1", date: "2026-12-10", startTime: "15:00", endTime: "16:00", isBooked: false },
   { id: "s11", tutorId: "t2", date: "2026-12-01", startTime: "09:00", endTime: "10:00", isBooked: false },
   { id: "s12", tutorId: "t2", date: "2026-12-02", startTime: "15:00", endTime: "16:00", isBooked: false },
   { id: "s13", tutorId: "t2", date: "2026-12-08", startTime: "10:00", endTime: "11:00", isBooked: false },
+  // ==================== MEMBER 2 (Alvin) END: extra open slots s8-s13 ====================
 ];
 
 // ---------------------------------------------------------------------------
@@ -78,7 +80,7 @@ export const initialSessions = [
 ];
 
 // ---------------------------------------------------------------------------
-// Member 2 – Booking and messages
+// ==================== MEMBER 2 (Alvin) START: initialMessages ====================
 // Message table. fromId / toId are user ids (u1, u3...). read: false means the receiver has not opened the chat yet.
 // timeLabel is the time shown under the bubble. Messages are listed oldest first.
 // ---------------------------------------------------------------------------
@@ -89,3 +91,4 @@ export const initialMessages = [
   { id: "m4", fromId: "u2", toId: "u4", text: "Hi Priya, is the SQL joins session still on for Saturday?", timeLabel: "28 Nov, 10:12", read: true },
   { id: "m5", fromId: "u4", toId: "u2", text: "Yup! Bring your lab sheet.", timeLabel: "28 Nov, 11:30", read: true },
 ];
+// ==================== MEMBER 2 (Alvin) END: initialMessages ====================

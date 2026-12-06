@@ -1,3 +1,6 @@
+// MEMBER 2 (Alvin): chat list used by the Messages page (whole file)
+// Part of my allocation: Booking, reminders & chat.
+
 import Avatar from "./Avatar";
 
 // Left column of the Messages page: one row per person you've chatted with.

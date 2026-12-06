@@ -1,3 +1,6 @@
+// MEMBER 2 (Alvin): chat window used by the Messages page (whole file)
+// Part of my allocation: Booking, reminders & chat.
+
 import Avatar from "./Avatar";
 
 // Right column of the Messages page: the chat with one person.

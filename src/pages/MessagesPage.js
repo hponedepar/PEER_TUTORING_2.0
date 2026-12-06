@@ -1,3 +1,6 @@
+// MEMBER 2 (Alvin): Messages page (whole file)
+// Part of my allocation: Booking, reminders & chat.
+
 import { useState } from "react";
 
 import EmptyState from "../components/EmptyState";

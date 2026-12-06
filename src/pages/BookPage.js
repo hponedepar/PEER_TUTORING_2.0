@@ -1,3 +1,6 @@
+// MEMBER 2 (Alvin): Booking page (whole file)
+// Part of my allocation: Booking, reminders & chat.
+
 import { useState } from "react";
 
 import Avatar from "../components/Avatar";

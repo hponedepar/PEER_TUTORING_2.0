@@ -1,3 +1,6 @@
+// MEMBER 2 (Alvin): CA timing hint used by the Booking page (whole file)
+// Part of my allocation: Booking, reminders & chat.
+
 import { formatDate } from "../data/helpers";
 
 // Tells the student how their chosen slot lines up with the module's next CA.

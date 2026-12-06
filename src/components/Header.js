@@ -1,15 +1,18 @@
 // Top navigation bar with the scrolling ticker, logo and page links.
 // `pages` comes from App.js: [{ id, label, badge? }]
-// Member 2: `users` + `currentUserId` + `onSwitchUser` power the "Viewing as" switch (no real login until CA2).
+// Header layout, ticker and nav links came with the starter template.
+// Member 2 (Alvin): I added `users` + `currentUserId` + `onSwitchUser`, roleLabel() and the "Viewing as" dropdown below.
 function Header({ pages, page, onNavigate, users, currentUserId, onSwitchUser }) {
   const tickerItems = ["Peer tutoring by RP students, for RP students", "Book before your CA"];
 
+  // ==================== MEMBER 2 (Alvin) START: role label ====================
   // Show the role next to each name so it's clear who you are switching to.
   function roleLabel(role) {
     if (role === "tutor") return "Tutor";
     if (role === "admin") return "Staff";
     return "Student";
   }
+  // ==================== MEMBER 2 (Alvin) END: role label ====================
 
   return (
     <header className="header">
@@ -46,6 +49,7 @@ function Header({ pages, page, onNavigate, users, currentUserId, onSwitchUser })
           ))}
         </nav>
 
+        {/* ===== MEMBER 2 (Alvin) START: "Viewing as" dropdown ===== */}
         {users && (
           <div className="user-switch">
             <label className="user-switch-label" htmlFor="user-switch">
@@ -60,6 +64,7 @@ function Header({ pages, page, onNavigate, users, currentUserId, onSwitchUser })
             </select>
           </div>
         )}
+        {/* ===== MEMBER 2 (Alvin) END: "Viewing as" dropdown ===== */}
       </div>
     </header>
   );
