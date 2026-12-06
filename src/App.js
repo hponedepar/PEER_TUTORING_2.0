@@ -8,6 +8,7 @@ import HomePage from "./pages/HomePage";
 import StyleGuidePage from "./pages/StyleGuidePage";
 import TutorDashboardPage from "./pages/TutorDashboardPage";
 import AdminPage from "./pages/AdminPage";
+import MySessionsPage from "./pages/MySessionsPage";
 
 import {
   TODAY,
@@ -25,6 +26,7 @@ import {
 // Mock login for CA1 (Member 2's role switcher / CA2 authentication will replace this).
 const CURRENT_TUTOR_ID = "t1"; // Marcus Ong
 const CURRENT_ADMIN_ID = "u6"; // Mr Lim Wei Ming
+const CURRENT_STUDENT_ID = "u1"; // Aisha Tan (Member 3: My Sessions)
 
 function App() {
   const [page, setPage] = useState("home");
@@ -41,6 +43,7 @@ function App() {
   const myTutorProfile = tutorProfiles.find((p) => p.id === CURRENT_TUTOR_ID);
   const tutorUser = users.find((u) => u.id === myTutorProfile.userId);
   const adminUser = users.find((u) => u.id === CURRENT_ADMIN_ID);
+  const studentUser = users.find((u) => u.id === CURRENT_STUDENT_ID);
 
   // Numbers shown as red badges in the nav bar.
   const requestCount = sessions.filter((s) => s.tutorId === CURRENT_TUTOR_ID && s.status === "Requested").length;
@@ -48,6 +51,7 @@ function App() {
 
   const pages = [
     { id: "home", label: "Home" },
+    { id: "mySessions", label: "My Sessions" },
     { id: "dashboard", label: "Tutor Dashboard", badge: requestCount },
     { id: "admin", label: "Staff Panel", badge: pendingTutorCount },
     { id: "styles", label: "Style Guide" },
@@ -186,8 +190,19 @@ function App() {
         onDeleteAssessment={handleDeleteAssessment}
       />
     );
+  } else if (page === "mySessions") {
+    content = (
+      <MySessionsPage
+        studentUser={studentUser}
+        users={users}
+        tutorProfiles={tutorProfiles}
+        modules={modules}
+        slots={slots}
+        sessions={sessions}
+      />
+    );
   } else {
-        content = (
+    content = (
       <HomePage
         tutorProfiles={tutorProfiles}
         modules={modules}
