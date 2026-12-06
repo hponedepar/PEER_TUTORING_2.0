@@ -447,7 +447,7 @@ Students book a tutor's free time and choose reminders. Students and tutors mess
 | Page / component | Features |
 |---|---|
 | Booking (`BookPage`) | Choose a tutor, module and free time (`SlotPicker`; taken slots are greyed out). "Before CA" flag on slots before the module's next CA, and a `CaHint` warning if the chosen time is after it. Topic (required, max 60 characters) and notes (max 200). Email / SMS reminders and timing. Errors only after the first "Send request", with an error count. Blocks a slot that clashes with another of the student's sessions. Success box after booking. |
-| Messages (`MessagesPage`) | `ConversationList` with last message and unread count; `ChatBox` with your bubbles on the right. Empty message and messages over 500 characters are blocked. Opening a chat marks it read. Unread total shows as a badge on the Messages nav link. |
+| Messages (`MessagesPage`) | `ConversationList` with last message and unread count; `ChatBox` with your bubbles on the right, "Sent / Seen" status and suggested quick replies. Empty message and messages over 500 characters are blocked. Opening a chat marks it read. Unread total shows as a badge on the Messages nav link. After booking, "Message {tutor}" opens that chat straight away. |
 
 ### Component tree (Part 2)
 ```
