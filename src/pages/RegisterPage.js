@@ -30,7 +30,7 @@ const ROLES = [
 ];
 
 // Every field that can have an error. Used to count the errors.
-const ERROR_FIELDS = ["name", "studentId", "email", "password", "diploma", "year", "modules", "bio", "agree"];
+const ERROR_FIELDS = ["name", "studentId", "email", "password", "confirmPassword", "diploma", "year", "modules", "bio", "agree"];
 
 // Keep only the digits of some text, e.g. "24a01-2345" -> "24012345".
 // Used so the Student ID box only accepts numbers (like Lesson 8, Activity 3).
@@ -96,6 +96,13 @@ function validate(form, users) {
     errors.password = "Password needs at least 8 characters.";
   }
 
+  // Confirm password: must be filled in and match the password exactly (catches typos).
+  if (!form.confirmPassword) {
+    errors.confirmPassword = "Type your password again.";
+  } else if (form.confirmPassword !== form.password) {
+    errors.confirmPassword = "Passwords don't match.";
+  }
+
   // Dropdowns must have something picked.
   if (!form.diploma) {
     errors.diploma = "Choose your diploma.";
@@ -154,6 +161,7 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
   const [studentId, setStudentId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState(""); // the password typed a second time
   const [diploma, setDiploma] = useState("");
   const [year, setYear] = useState("");
   // Tutor only: an array of objects, one per module row, e.g. [{ code: "C304", grade: "A" }]
@@ -173,6 +181,7 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
     studentId: studentId,
     email: email,
     password: password,
+    confirmPassword: confirmPassword,
     diploma: diploma,
     year: year,
     moduleRows: moduleRows,
@@ -341,6 +350,19 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           ) : (
             <span className="hint">At least 8 characters. You'll use this to log in.</span>
           )}
+        </div>
+
+        <div className="field">
+          <label htmlFor="reg-confirm-password">Confirm password *</label>
+          <input
+            id="reg-confirm-password"
+            type="password"
+            className={errors.confirmPassword ? "invalid" : ""}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+          {/* Only shows after the first submit, like the other errors */}
+          {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
         </div>
 
         <div className="form-grid">
