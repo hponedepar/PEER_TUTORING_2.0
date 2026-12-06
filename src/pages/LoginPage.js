@@ -19,6 +19,21 @@ function LoginPage({ users, onLogin, onNavigate }) {
   const [showPassword, setShowPassword] = useState(false); // "Show password" checkbox
 
   // ---------------------------------------------------------------------------
+  // INPUT HANDLERS (Lesson 10: an onChange handler that receives the event "e")
+  // Typing again clears the old error, so "Wrong password" does not stay on
+  // screen while the user is fixing it.
+  // ---------------------------------------------------------------------------
+  function handleIdChange(e) {
+    setIdOrEmail(e.target.value);
+    setError("");
+  }
+
+  function handlePasswordChange(e) {
+    setPassword(e.target.value);
+    setError("");
+  }
+
+  // ---------------------------------------------------------------------------
   // SUBMIT HANDLER (Lesson 11: handling submissions)
   // ---------------------------------------------------------------------------
   function handleSubmit(e) {
@@ -79,7 +94,7 @@ function LoginPage({ users, onLogin, onNavigate }) {
             id="login-id"
             className={error ? "invalid" : ""}
             value={idOrEmail}
-            onChange={(e) => setIdOrEmail(e.target.value)}
+            onChange={handleIdChange}
             placeholder="24012345"
           />
         </div>
@@ -92,7 +107,7 @@ function LoginPage({ users, onLogin, onNavigate }) {
             type={showPassword ? "text" : "password"}
             className={error ? "invalid" : ""}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={handlePasswordChange}
           />
           <span className="hint">Demo accounts use the password password123.</span>
         </div>
