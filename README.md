@@ -579,7 +579,7 @@ App  (state: sessions, reviews, assessments, slots)
 
 ### Individual contribution (Member 3)
 - **Created:** My Sessions page, Calendar page, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, the Home page numbers, `handleCancelSession` and `handleAddReview` in `App.js`, the Review table and extra test sessions.
-- **Code explanation (video):** _link_ (topic: `ReviewForm`: controlled inputs, validation and passing the review up to `App`)
+- **Code explanation (video):** [Watch my video](https://myrp-my.sharepoint.com/:v:/g/personal/25038301_myrp_edu_sg/IQCiAxs5E5dTSq86vjXionwAAWMvmqtIovahjBK0v0-RJO8?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=DwnJk8). I explain **`ReviewForm`** (with `StarInput`): controlled inputs, validation on submit, and how the review is passed up through `MySessionsPage` to `App.js`, where it is added with spread so the "Rate" button turns into "Your review".
 - **Improvement after feedback/testing:** when the four branches were tested together before merging, my test slots turned out to use the same ids (`s8`–`s10`) as Member 2's new slots. A session would then show another tutor's date and time, and React would warn about duplicate keys. My slots were renamed (now `s14`–`s16`) and my sessions point to the new ids, so every session finds the right slot.
 - **Commit / file reference:**
   | Feature | Commit | Files |
@@ -685,5 +685,5 @@ The team used an AI assistant (Claude) to help draft parts of the code and this 
 
 - **Part 1:** code and documentation drafted with AI help; reviewed and tested by Member 1.
 - **Part 2:** Used claude to draft documentations of CA specs to know more better in understanding writing the code, also Used claude to test any errors and bugs found in my code
-- **Part 3:** _Member 3 to describe_
+- **Part 3:** code drafted step by step with AI help (Claude Code), kept to the C304 lesson scope. Each step was reviewed, tested in the browser, explained to me line by line, and committed by Member 3. AI also helped with integration checks and the README section.
 - **Part 4:** I used Claude to help draft my components and documentation from our team's prototype design,and to help merge everyone's branches and find bugs. I reviewed and tested my code, I used chatGPT to explain some logic to me that i had difficulty to understand step by step so that I can explain and change every part of it.
