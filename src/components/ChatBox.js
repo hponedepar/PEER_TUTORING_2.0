@@ -28,7 +28,7 @@ function ChatBox({ otherUser, thread, currentUserId, text, error, limit, onTextC
 
   function roleLabel(user) {
     if (user.role === "tutor") return "Peer tutor · " + user.email;
-    if (user.role === "admin") return "RP staff · " + user.email;
+    if (user.role === "staff") return "RP staff · " + user.email;
     return "Student · " + user.email;
   }
 

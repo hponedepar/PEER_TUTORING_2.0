@@ -213,7 +213,7 @@ function BookPage({ currentUser, users, tutorProfiles, modules, assessments, slo
         <EmptyState
           icon="🎓"
           title="Booking is for students"
-          message={"You're viewing as " + currentUser.name + " (" + currentUser.role + "). Switch to a student in the top-right to try booking."}
+          message={"You're viewing as " + currentUser.name + " (" + currentUser.role + "). Log in with a student account to book a session."}
         />
       </div>
     );

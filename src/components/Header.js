@@ -1,25 +1,28 @@
-// Top navigation bar with the scrolling ticker, logo and page links.
-// `pages` comes from App.js: [{ id, label, badge? }]
-// Header layout, ticker and nav links came with the starter template.
-// Member 2 (Alvin): I added `users` + `currentUserId` + `onSwitchUser`, roleLabel() and the "Viewing as" dropdown below.
-function Header({ pages, page, onNavigate, users, currentUserId, onSwitchUser }) {
+// =============================================================================
+// Header.js – top navigation bar (scrolling ticker, logo and page links)
+// -----------------------------------------------------------------------------
+// Props (all come from App.js):
+//   pages       = the nav links to show: [{ id, label, badge? }]
+//   page        = id of the page that is open now (that link is highlighted)
+//   onNavigate  = function to call with a page id when a link is clicked
+//   currentUser = the logged-in user, or undefined when logged out
+//   onLogout    = function to call when "Log out" is clicked
+// =============================================================================
+function Header({ pages, page, onNavigate, currentUser, onLogout }) {
+  // Text that scrolls across the top of the page.
   const tickerItems = ["Peer tutoring by RP students, for RP students", "Book before your CA"];
 
-  // ==================== MEMBER 2 (Alvin) START: role label ====================
-  // Show the role next to each name so it's clear who you are switching to.
-  function roleLabel(role) {
-    if (role === "tutor") return "Tutor";
-    if (role === "admin") return "Staff";
-    return "Student";
-  }
-  // ==================== MEMBER 2 (Alvin) END: role label ====================
+  // The ticker list is repeated 4 times (spread syntax joins the copies into one array)
+  // so the CSS scrolling animation loops without a gap.
+  const tickerLoop = [...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems];
 
   return (
     <header className="header">
+      {/* ----- Scrolling ticker ----- */}
       <div className="ticker" aria-hidden="true">
-        {/* The list is repeated twice so the scroll loops without a gap. */}
         <div className="ticker-track">
-          {[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((item, i) => (
+          {/* map() turns each string into a <span>. The index i is used as the key. */}
+          {tickerLoop.map((item, i) => (
             <span key={i} className="ticker-item">
               {item}
             </span>
@@ -28,6 +31,7 @@ function Header({ pages, page, onNavigate, users, currentUserId, onSwitchUser })
       </div>
 
       <div className="container header-inner">
+        {/* ----- Logo: clicking it goes back to the Home page ----- */}
         <button className="logo" onClick={() => onNavigate("home")}>
           <span className="logo-mark">PT</span>
           <span className="logo-word">
@@ -35,36 +39,33 @@ function Header({ pages, page, onNavigate, users, currentUserId, onSwitchUser })
           </span>
         </button>
 
+        {/* ----- Nav links: one button per page in the `pages` array ----- */}
         <nav className="nav">
           {pages.map((link, i) => (
             <button
               key={link.id}
+              // Ternary operator: the open page gets the extra "active" class.
               className={page === link.id ? "nav-link active" : "nav-link"}
               onClick={() => onNavigate(link.id)}
             >
-              <span className="nav-index">{String(i + 1).padStart(2, "0")}</span>
+              {/* Small number in front of the link: 1 -> "01", 2 -> "02" */}
+              <span className="nav-index">{"0" + (i + 1)}</span>
               {link.label}
+              {/* Red badge only when there is something waiting (&& operator) */}
               {link.badge > 0 && <span className="nav-badge">{link.badge}</span>}
             </button>
           ))}
         </nav>
 
-        {/* ===== MEMBER 2 (Alvin) START: "Viewing as" dropdown ===== */}
-        {users && (
+        {/* ----- Logged-in user's name and Log out button (only when logged in) ----- */}
+        {currentUser && (
           <div className="user-switch">
-            <label className="user-switch-label" htmlFor="user-switch">
-              Viewing as
-            </label>
-            <select id="user-switch" value={currentUserId} onChange={(e) => onSwitchUser(e.target.value)}>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name} ({roleLabel(u.role)})
-                </option>
-              ))}
-            </select>
+            <span className="user-switch-label">Hi, {currentUser.name}</span>
+            <button className="btn btn-ghost btn-sm" onClick={onLogout}>
+              Log out
+            </button>
           </div>
         )}
-        {/* ===== MEMBER 2 (Alvin) END: "Viewing as" dropdown ===== */}
       </div>
     </header>
   );

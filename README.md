@@ -1,48 +1,572 @@
-# PeerTutor RP: starter template (v2.0)
+# PeerTutor RP – C304 CA1
 
-This is the starting point for the team. It holds the React setup and the **comic-book design system**, with no features yet. Build your pages on top of it.
+PeerTutor RP is a React web app where Republic Polytechnic juniors book help from seniors who did well in a module. Peer tutors manage their free times and sessions, and RP staff approve tutors and keep module and CA dates up to date.
 
-## Run it
+- **GitHub repository:** https://github.com/hponedepar/PEER_TUTORING_2.0 (lecturer added as collaborator: _yes / no_)
+- **Module:** C304 Cloud App Development · CA1 (frontend prototype). The backend comes in CA2.
+
+## 1. Problem statement
+
+At RP, juniors who are stuck on a module usually ask for help in group chats or through friends of friends. This causes problems:
+
+- Juniors don't know which seniors actually scored well in a module, or who is free to help.
+- Times are arranged through scattered messages, so sessions get missed or double-booked.
+- Nobody tracks whether a session happened, or whether the help was good.
+- Help is most needed just before a CA, but nobody plans around CA dates.
+
+**Our solution:** one web app where juniors find a checked tutor, book a free time before their CA, chat with the tutor, and rate the session. Tutors manage their times and requests in one dashboard, and staff check tutors' grades before they can be booked.
+
+**Domain:** service booking and appointment management.
+
+## 2. Target users and their needs
+
+| User | Needs |
+| --- | --- |
+| **Junior student** | Find a senior who scored well in a specific module. Book a time that is before their CA. Message the tutor. See, cancel and rate their sessions. |
+| **Peer tutor** (senior student) | Apply with their module grades. Add, edit and remove free times. Accept requests, then mark sessions done or no-show. |
+| **RP staff** | Check tutor applications before students can book them. Keep the module list and CA dates correct, so juniors can plan around them. |
+
+**Why a web app:** students and staff already use laptops and phones on campus, so a browser app needs no install. All three roles share the same live data (slots, sessions, CA dates), which only works with a shared server, and that comes in CA2 (Node backend and database).
+
+## 3. Run it
 
 ```bash
 npm install
 npm start
 ```
 
-It opens at http://localhost:3000. Open the **Style Guide** tab to see every button, badge, form field and card you can reuse.
+It opens at http://localhost:3000.
 
-## What's inside
+**Demo logins** (password for all: `password123`)
+
+| Role | Log in with | Good for testing |
+| --- | --- | --- |
+| Student | `25012345` (Aisha Tan) | Booking, Messages, My Sessions (has completed sessions to rate), Calendar |
+| Student | `25056789` (Jamie Lim) | A second student |
+| Tutor | `24011111` (Marcus Ong) | Tutor Dashboard (has requests and confirmed sessions) |
+| Tutor | `22012345` (Alex Tan) | An approved tutor with reviews |
+| Pending tutor | `23045678` (Nur Aisyah) | Pending notice on the Tutor Dashboard |
+| Staff | `staff@rp.edu.sg` (Ms Lee) | Staff Panel |
+
+Data is mock data in `src/data/mockData.js`, so every change resets when the page is refreshed.
+
+## 4. Team distribution
+
+| Member | Name / Student ID | Part | Pages and components they own |
+| --- | --- | --- | --- |
+| 1 | Min Thuka / 25040239 | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
+| 2 | Lin Htut Win / 25038212 | Booking, reminders and chat | `BookPage`, `MessagesPage`, `SlotPicker`, `CaHint`, `ChatBox`, `ConversationList`, Message table |
+| 3 | Khaing Khant Zaw / 25038301 | Sessions, ratings and calendar | `MySessionsPage`, `CalendarPage`, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, Home page numbers, Review table |
+| 4 | Hpone Depar / 25037384 | Tutor Dashboard and Staff Panel | `TutorDashboardPage`, `AdminPage`, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, Module / Assessment / Slot tables |
+
+Shared by everyone: `App.js` (each member's state and handlers are in a commented section), `index.css` (design system), `Toast`, `StatusBadge`, `Avatar`, `EmptyState`, `Footer`, `HomePage`.
+
+**GitHub Insights:** _add a screenshot of Insights → Contributors (commits per member)._
+
+## 5. Features
+
+| Page | Who | What they can do | Member |
+| --- | --- | --- | --- |
+| Home | Everyone | Live numbers (verified tutors, modules, open slots, completed sessions), "Upcoming CAs" strip, "How it works" steps, Find a tutor button | 3 (numbers), 1 (button) |
+| Register | Logged out | Sign up as a student or tutor, with field-by-field validation; tutors add modules with grades (B+ or better) | 1 |
+| Log in | Logged out | Log in with student ID or email; one error message for wrong details | 1 |
+| Find a Tutor | Everyone | Search, filter by module, sort, "A grades only", result count, "No tutors match" empty state | 1 |
+| Profile | Everyone | Tutor's modules, grades, rating and reviews; edit own bio; Pending / Rejected notice | 1 |
+| Booking | Students | Pick a tutor, module and free time; "Before CA" hint; clash check; topic and notes; email / SMS reminder choice | 2 |
+| Messages | Logged in | Chat list with unread counts, chat window, nav badge with unread messages | 2 |
+| My Sessions | Students | Upcoming / Completed / Cancelled tabs; cancel with a reason; rate a completed session (1–5 stars + comment) | 3 |
+| Calendar | Logged in | Month view of sessions, open slots and CA dates; show/hide each type; click a day for its agenda | 3 |
+| Tutor Dashboard | Tutors | Add / edit / remove free times; accept requests; mark sessions Done or No-show | 4 |
+| Staff Panel | Staff | Approve / reject tutors (Member 1's tab); add / edit / remove CA dates and modules | 4 (+1) |
+
+**Feedback the user sees:** toast messages after every action, error messages under forms, empty states ("Nothing here yet", "No tutors match", "No upcoming sessions"), status badges (Requested, Accepted, Completed, Cancelled, No-show), and "Staff only" / "Log in" locks on pages the user can't open.
+
+## 6. What's inside
 
 ```
 public/index.html          loads the fonts (Bricolage Grotesque + Bangers)
 src/index.css              the whole design system: colours, buttons, cards, forms...
-src/App.js                 page switching + shared state + showToast()
+src/App.js                 page switching + shared state + every member's handlers
 src/components/
-  Header.js                ticker, logo and nav (driven by the `pages` list in App.js)
-  Footer.js
-  Toast.js                 pop-up message
-  StatusBadge.js           Requested / Accepted / Completed / Cancelled pill
-  Avatar.js                initials circle
-  EmptyState.js            "nothing here yet" box
+  Header.js                logo, nav (from the `pages` list in App.js), login name, Log out (1)
+  Footer.js, Toast.js, StatusBadge.js, Avatar.js, EmptyState.js     shared
+  Stars.js                 star rating display                                   (1)
+  StaffTutorsTab.js        Staff Panel > Tutors tab: approve / reject / revoke   (1)
+  SlotPicker.js            a tutor's time slots as buttons; taken ones greyed    (2)
+  CaHint.js                how the chosen slot lines up with the next CA         (2)
+  ConversationList.js      left column of Messages                               (2)
+  ChatBox.js               right column of Messages                              (2)
+  SessionCard.js           one session as the student sees it                    (3)
+  ReviewForm.js            rate a completed session                              (3)
+  StarInput.js             clickable 1-5 stars                                   (3)
+  CalendarGrid.js          month grid                                            (3)
+  DayAgenda.js             the clicked day's events                              (3)
+  Tabs.js                  reusable tab bar                                      (4)
+  SlotForm.js              add / edit form + list of the tutor's free times      (4)
+  TutorSessionCard.js      one session as the tutor sees it                      (4)
+  CaDateManager.js         add / edit / remove CA dates                          (4)
+  ModuleManager.js         add / edit / remove modules                           (4)
+src/data/
+  mockData.js              shared tables: users, modules, CA dates, slots, sessions, reviews, messages
+  seedData.js              grades, diplomas, moduleLabel, averageRating          (1)
+  helpers.js               formatDate, daysBetween, getUser, getModule           (4)
 src/pages/
-  HomePage.js              example hero, stats and steps
-  StyleGuidePage.js        reference for all styles (copy markup from here)
+  HomePage.js              hero, live numbers, upcoming CAs, steps
+  RegisterPage.js, LoginPage.js, BrowsePage.js, ProfilePage.js                    (1)
+  BookPage.js, MessagesPage.js                                                    (2)
+  MySessionsPage.js, CalendarPage.js                                              (3)
+  TutorDashboardPage.js, AdminPage.js                                             (4)
+docs/
+  member4-tutor-dashboard-staff-panel.md   Member 4's detailed notes
 ```
 
-## Design rules
+## 7. Navigation
+
+### How moving between pages works
+
+The app has no page URLs (React Router is optional for CA1). `App.js` keeps a `page` state, for example `useState("home")`.
+
+1. Clicking a link in the top nav bar calls `navigate(id)`, which runs `setPage(id)`.
+2. An `if / else if` in `App.js` shows the matching page component.
+3. The nav list is built from who is logged in, so each role only sees its own pages. Each page also checks the role itself and shows a lock if the wrong user opens it.
+
+Inside a page, tabs work the same way: the page keeps an `activeTab` state, and clicking a tab calls `setActiveTab(id)`.
+
+```
+page state ──► "home"       → HomePage
+               "browse"     → BrowsePage          (Find a Tutor)
+               "profile"    → ProfilePage
+               "register"   → RegisterPage        (logged out)
+               "login"      → LoginPage           (logged out)
+               "book"       → BookPage            (students)
+               "mySessions" → MySessionsPage      (students)
+               "calendar"   → CalendarPage        (logged in)
+               "messages"   → MessagesPage        (logged in)
+               "dashboard"  → TutorDashboardPage  (tutors)
+               "admin"      → AdminPage           (staff)
+```
+
+### Page map
+
+```
+Top nav bar (always visible; links depend on who is logged in)
+│
+├── Home                          everyone
+├── Find a Tutor ──► Profile      everyone
+├── Booking                       students
+├── My Sessions                   students    tabs: Upcoming · Completed · Cancelled
+├── Calendar                      logged in   sessions, open slots, CA dates
+├── Messages                      logged in   chat list + chat window
+├── My Profile                    logged in
+├── Tutor Dashboard               tutors      tabs: My free times · Student's request · Confirmed sessions
+├── Staff Panel                   staff       tabs: Tutors · CA dates · Modules
+└── Register · Log in             logged out
+```
+
+### Main user flows
+
+**1. Becoming a tutor (Members 1 and 4)**
+Register as a tutor with module grades → status **Pending** → staff open **Staff Panel → Tutors** and approve → the tutor appears in **Find a Tutor**. If rejected, the tutor sees the reason and can apply again.
+
+**2. Booking a session (Members 1, 2, 4 and 3)**
+1. A student searches **Find a Tutor**, then opens **Booking**.
+2. They pick a tutor, module and free time. The page warns if the time is after the module's CA, or clashes with another of their sessions.
+3. The request appears on the tutor's **Tutor Dashboard → Student's request**, with the student's name, module, date and time.
+4. The tutor clicks **✅ Accept**. The session shows as Accepted in the student's **My Sessions** and on the **Calendar**.
+5. After the session, the tutor clicks **✅ Done** or **Student didn't come**.
+6. The student rates the completed session in **My Sessions → Completed**. The tutor's stars on Find a Tutor and their Profile update.
+
+**3. Talking to a tutor (Member 2)**
+**Messages** → pick a chat → type and send. Unread messages show as a red badge in the nav.
+
+**4. Planning around CAs (Members 4 and 3)**
+Staff add or edit a CA date in **Staff Panel → CA dates**. It shows up straight away on the **Calendar**, on the Home page's "Upcoming CAs", and in the Booking page's "Before CA" hint.
+
+## 8. Component tree
+
+```
+App  (state: page, toast, users, currentUserId, viewedUserId, modules, assessments,
+      slots, sessions, reviews, messages, selectedTutorId, selectedChatId)
+├── Header                                   nav, login name, Log out
+├── Toast
+├── HomePage
+├── RegisterPage                             (1)
+├── LoginPage                                (1)
+├── BrowsePage                               (1)
+│   ├── Avatar · Stars · EmptyState
+├── ProfilePage                              (1)
+│   ├── Avatar · Stars · EmptyState
+├── BookPage                                 (2)
+│   ├── Avatar · SlotPicker · CaHint · EmptyState
+├── MessagesPage                             (2)
+│   ├── ConversationList ── Avatar
+│   └── ChatBox ── Avatar
+├── MySessionsPage                           (3)
+│   ├── Tabs · EmptyState
+│   ├── SessionCard ×n ── Avatar · StatusBadge
+│   └── ReviewForm ── StarInput
+├── CalendarPage                             (3)
+│   ├── CalendarGrid
+│   └── DayAgenda ── EmptyState
+├── TutorDashboardPage                       (4)
+│   ├── Tabs
+│   ├── SlotForm
+│   └── TutorSessionCard ×n
+├── AdminPage  (Staff Panel)                 (4)
+│   ├── Tabs
+│   ├── StaffTutorsTab ── Avatar · EmptyState   (1)
+│   ├── CaDateManager
+│   └── ModuleManager
+├── EmptyState                               locks: "Log in" / "Staff only" / "Tutors only"
+└── Footer
+```
+
+Each part's section below shows its own tree with the state inside each component.
+
+## 9. Mock data and planned backend entities
+
+All tables are in `src/data/mockData.js`. In CA2 each one becomes a database table behind the API.
+
+| Entity (table) | Key fields | Links | Owner |
+| --- | --- | --- | --- |
+| User (`users`) | `id`, `name`, `email`, `studentId`, `password`, `role` (student / tutor / staff), `status`, `rejectReason`, `bio`, `modules` | – | 1 |
+| TutorModule (`tutor_modules`) | `userId`, `moduleCode`, `grade` | → users, modules | 1 |
+| Module (`modules`) | `code` (PK), `name` | – | 4 |
+| Assessment (`assessments`) | `id`, `moduleCode`, `title`, `date` | → modules | 4 |
+| Slot (`slots`) | `id`, `tutorId`, `date`, `startTime`, `endTime`, `isBooked` | → users (tutor) | 4 |
+| Session (`sessions`) | `id`, `studentId`, `tutorId`, `slotId`, `moduleCode`, `topic`, `notes`, `status`, `cancelReason`, `reminders` | → users, slots, modules | 3 (2 creates, 4 changes status) |
+| Review (`reviews`) | `id`, `sessionId`, `tutorId`, `studentId`, `rating` (1–5), `comment`, `createdAt` | → sessions, users | 3 |
+| Message (`messages`) | `id`, `fromId`, `toId`, `text`, `timeLabel`, `read` | → users | 2 |
+
+Session status: `Requested` → `Accepted` → `Completed` / `No-show`, or `Cancelled` at any time before.
+
+## 10. Planned API endpoints (CA2) – summary
+
+| Part | Endpoints |
+| --- | --- |
+| 1 | `POST /api/login`, `POST /api/users`, `GET /api/tutors`, `GET/PATCH /api/users/:id`, `GET /api/staff/tutors`, `PATCH /api/staff/tutors/:id/status`, `POST /api/tutors/:id/reapply` |
+| 2 | `POST /api/sessions`, `GET /api/messages`, `POST /api/messages`, `PATCH /api/messages/read` |
+| 3 | `GET /api/sessions/mine`, `PATCH /api/sessions/:id/status` (cancel), `GET /api/reviews`, `POST /api/reviews` |
+| 4 | `PATCH /api/sessions/:id/status`, `GET /api/tutors/:id/slots`, `POST/PUT/DELETE /api/slots`, `GET/POST/PUT/DELETE /api/modules`, `GET/POST/PUT/DELETE /api/assessments` |
+
+Full tables (method, path, purpose, body, response) are in each part's section below. In CA2 the server will check the login token and the user's role on every route, and repeat all the form validation.
+
+## 11. Design rules
 
 - **Fonts:** Bricolage Grotesque for all text. Bangers (`--font-comic`) only for "pop" moments: stickers, big numbers, step numbers.
 - **Colours:** use the CSS variables in `:root` of `index.css` (`--ink`, `--paper`, `--accent`, `--yellow`, `--lime`, `--sky`...), not new hex values.
 - **Comic look:** thick ink outlines (`--line`), offset shadows (`--pop`, `--pop-sm`), halftone dots (`--dots`), yellow caption boxes.
-- **Highlight a word** in a heading with `<em>`: `<h2 className="section-title">How it <em>works</em></h2>`.
-- Reuse existing classes (`.card`, `.btn`, `.field`, `.page-head`...) before writing new CSS. If you need new styles, add them to `index.css` in a clearly commented section.
+- Reuse existing classes (`.card`, `.btn`, `.field`, `.page-head`...) before writing new CSS. New styles go in a clearly commented section of `index.css`.
 
-## Adding a page
+## 12. Screenshots
 
-1. Create `src/pages/MyPage.js`.
-2. In `src/App.js`, add `{ id: "mypage", label: "My Page" }` to `pages` and an `else if (page === "mypage")` branch that renders it.
+_Optional: add screenshots of Home, Find a Tutor, Booking, My Sessions, Calendar, Tutor Dashboard and Staff Panel._
 
-## Working together
+---
 
-- Don't commit to `main` directly. Make a branch (`git checkout -b feature/booking`), push it, and open a pull request.
-- Pull `main` often so your branch doesn't drift.
+## Part 1: Registration & tutor approval (Member 1: Min Thuka, 25040239)
+
+### What it covers
+Students and tutors register and log in. Only staff can open the Staff Panel, and only tutors can open the Tutor Dashboard. New tutors wait as **Pending** until staff approve them. Approved tutors appear in **Find a Tutor**, and anyone can open a tutor's **Profile**.
+
+**User needs this solves**
+- Juniors need to find a senior who scored well in a specific module.
+- Staff need to check tutors before students can book them, so only qualified tutors are listed.
+- Tutors need to know whether their application is pending, approved or rejected (and why).
+
+### Features
+| Page / component | Features |
+|---|---|
+| Register | Choose Student or Tutor. Validates name, 8-digit student ID, `@myrp.edu.sg` email, no duplicate ID or email, password (at least 8 characters), diploma and year. Tutors add modules with grades (at least B+, no duplicates) and a 20 to 300 character bio. Agree checkbox. Errors show per field with a count at the top. Success toast. |
+| Log in | Log in with student ID or email (not case-sensitive) and password. One general error message for a wrong ID/email or password. Log out button in the header. Nav shows Register + Log in when logged out, My Profile when logged in, Tutor Dashboard for tutors and Staff Panel for staff. |
+| Find a Tutor | Shows approved tutors only. Search by name or module, filter by module, sort (top rated, name, best grade), "A grades only" checkbox, result count, "No tutors match" empty state with Clear filters. |
+| Profile | Avatar, Verified sticker or status badge, rating, modules with grades, bio, reviews. Own profile: edit bio, Pending notice, or the rejection reason with an "Apply again" button. Not registered: "Register now" empty state. |
+| Staff Panel → Tutors tab (`AdminPage` → `StaffTutorsTab`) | Opens first when staff log in. Only staff see the nav link, and the page itself shows a "Staff only" lock for anyone else. Filter by Pending, Approved, Rejected or All (with counts). Approve, Reject (reason required), Revoke. Click a name to open the profile. The "Applications to check" stat and the nav badge count Pending tutors. |
+| Tutor Dashboard status notice (`TutorDashboardPage`) | A Pending tutor sees a waiting notice. A Rejected tutor sees the staff's reason and an "Apply again from My Profile" button. |
+
+### Page / navigation flow
+```
+Log in ──(student/tutor)──► My Profile     Log in ──(staff)──► Staff Panel (Tutors tab)     Log out ──► Home
+Tutor ──► Tutor Dashboard [Pending / Rejected notice until approved]
+
+Register ──(student)──────────────► My Profile ──► Find a Tutor ──► Tutor Profile
+    │
+    └──(tutor)──► My Profile [Pending]
+                        │
+     Staff Panel → Tutors tab ──Approve──► tutor appears in Find a Tutor
+                        │
+                        └──Reject (reason)──► My Profile [Rejected + reason] ──Apply again──► Pending
+```
+Navigation is a state-based page switch in `App.js` (`page` state + nav list). React Router can replace this in CA2.
+
+### Component tree (Part 1)
+```
+App  (state: users, currentUserId, viewedUserId, page)
+├── Header / Footer / Toast            (shared)
+├── RegisterPage                       (state: form, submitted)
+├── LoginPage                          (state: idOrEmail, password, error)
+├── BrowsePage                         (state: search, moduleCode, sortBy, topGradeOnly)
+│   ├── Avatar
+│   ├── Stars
+│   └── EmptyState
+├── ProfilePage                        (state: editing, bioDraft, bioError)
+│   ├── Avatar
+│   ├── Stars
+│   └── EmptyState
+├── TutorDashboardPage                 (owned by member 4; Part 1 adds the Pending/Rejected notice)
+└── AdminPage  (Staff Panel)           (owned by member 4; state: activeTab)
+    └── StaffTutorsTab                 (Tutors tab; state: filter, rejectingId, reason, reasonError)
+        ├── Avatar
+        └── EmptyState
+```
+
+### Files
+| File | Role |
+|---|---|
+| `src/App.js` (Part 1 sections) | Shared `users` and `currentUserId` state, nav list based on who is logged in, `login`, `logout`, `registerUser`, `updateUser`, `setTutorStatus`, `openProfile`, Staff Panel and Tutor Dashboard guards, and `tutorProfiles` built from the tutor users |
+| `src/pages/LoginPage.js` | Log in form |
+| `src/components/Header.js` | Nav links, logged-in name and Log out button |
+| `src/data/mockData.js` (User table) | Mock users (`initialUsers`), shared with the team |
+| `src/data/seedData.js` | Grades, diplomas, avatar colours, and helpers (`averageRating`, `meetsMinGrade`, `moduleLabel`) |
+| `src/pages/RegisterPage.js` | Registration form and validation |
+| `src/pages/BrowsePage.js` | Find a Tutor |
+| `src/pages/ProfilePage.js` | Profile |
+| `src/components/StaffTutorsTab.js` | Tutor approval tab, shown inside the team's Staff Panel (`AdminPage.js`) |
+| `src/pages/TutorDashboardPage.js` (status notice) | Pending / Rejected notice for the logged-in tutor |
+| `src/components/Stars.js` | Reusable star rating |
+
+### Mock data and planned backend entities
+Users live in `initialUsers` in `src/data/mockData.js` and reset on refresh (no backend in CA1). Tutor profiles (`tutorProfiles` in `App.js`) are built from the tutor users, so a tutor's status is stored in one place only.
+Demo logins (password `password123`): student `25056789`, tutor `22012345`, tutor with sessions `24011111`, pending tutor `23045678`, staff `staff@rp.edu.sg`.
+
+**User** (planned table `users`)
+| Field | Type | Notes |
+|---|---|---|
+| id | string | primary key, e.g. `u7` |
+| name | string | |
+| email | string | unique, ends in `@myrp.edu.sg` |
+| studentId | string | unique, 8 digits (empty for staff) |
+| password | string | plain text in CA1 mock data only; hashed in CA2 |
+| diploma | string | |
+| year | number | 1 to 3 |
+| role | string | `student`, `tutor` or `staff` |
+| status | string | tutors: `Pending`, `Approved`, `Rejected` |
+| rejectReason | string | set when rejected |
+| bio | string | |
+| color | string | avatar colour |
+| joined | date | |
+
+**TutorModule** (planned table `tutor_modules`, stored as `user.modules` in CA1)
+| Field | Type | Notes |
+|---|---|---|
+| userId | string | foreign key → users |
+| moduleCode | string | foreign key → modules |
+| grade | string | at least B+ |
+
+**Module** (planned table `modules`, managed in the Staff Panel Modules tab): `code` (primary key), `name`.
+
+**Review**: shown from `user.reviews` on Find a Tutor and Profile. When a student rates a session in My Sessions (Part 3), the review is saved in the `reviews` list **and** copied onto the tutor, so the stars update. In CA2 it will be one `reviews` table (see Part 3).
+
+### Planned API endpoints (CA2)
+| Method | Path | Purpose | Request body | Response |
+|---|---|---|---|---|
+| POST | `/api/login` | Log in | `{ idOrEmail, password }` | `200` + user and session token; `401` wrong ID/email or password |
+| POST | `/api/users` | Register a student or tutor | `{ role, name, studentId, email, password, diploma, year, modules?, bio? }` | `201` + created user (tutors get `status: "Pending"`); `400` validation errors; `409` duplicate ID or email |
+| GET | `/api/tutors` | List approved tutors for Find a Tutor | query: `?search=&module=&sort=&minGrade=` | `200` + array of tutors |
+| GET | `/api/users/:id` | Get one profile | none | `200` + user with modules and reviews; `404` |
+| PATCH | `/api/users/:id` | Edit own profile (bio) | `{ bio }` | `200` + updated user |
+| GET | `/api/staff/tutors` | Staff list of tutors by status | query: `?status=Pending` | `200` + array of tutors |
+| PATCH | `/api/staff/tutors/:id/status` | Approve, reject or revoke a tutor | `{ status: "Approved" \| "Rejected", reason? }` | `200` + updated tutor; `400` if rejecting without a reason |
+| POST | `/api/tutors/:id/reapply` | Rejected tutor applies again | none | `200` + tutor with `status: "Pending"` |
+
+In CA1 the login and staff check happen in the browser only. In CA2 the server will check the login token and the `staff` role on every staff route (a hidden link is not real security), and will repeat all validation done in the form.
+
+### Individual contribution (Member 1)
+- **Created:** Register page, Log in page (with Log out and a staff-only Staff Panel), Find a Tutor page, Profile page, Staff Panel Tutors tab (`StaffTutorsTab`, inside the team's `AdminPage`), Pending/Rejected notice in the Tutor Dashboard, `Stars` component, user mock data and `seedData.js`, and the Part 1 state and handlers in `App.js`.
+- **Code explanation (video):** _to record. Suggested topic: the Register form validation (`validate()` in `RegisterPage.js`) or the approval flow (`setTutorStatus` in `App.js` + `StaffTutorsTab`)._
+- **Improvement after feedback/testing:** _to fill in. Example: errors only appear after the first submit, then update live, so users aren't shown red before they've typed._
+- **Commit / file reference:** _add commit links once pushed to GitHub._
+
+
+---
+
+## Part 2: Booking, reminders & chat (Member 2: Lin Htut Win, 25038212)
+
+> _Drafted from the code. Member 2: check it and fill in the blanks._
+
+### What it covers
+Students book a tutor's free time and choose reminders. Students and tutors message each other.
+
+### Features
+| Page / component | Features |
+|---|---|
+| Booking (`BookPage`) | Choose a tutor, module and free time (`SlotPicker`; taken slots are greyed out). "Before CA" flag on slots before the module's next CA, and a `CaHint` warning if the chosen time is after it. Topic (required, max 60 characters) and notes (max 200). Email / SMS reminders and timing. Errors only after the first "Send request", with an error count. Blocks a slot that clashes with another of the student's sessions. Success box after booking. |
+| Messages (`MessagesPage`) | `ConversationList` with last message and unread count; `ChatBox` with your bubbles on the right. Empty message and messages over 500 characters are blocked. Opening a chat marks it read. Unread total shows as a badge on the Messages nav link. |
+
+### Component tree (Part 2)
+```
+App  (state: sessions, slots, messages, selectedTutorId, selectedChatId)
+├── BookPage            (state: moduleCode, slotId, topic, notes, remindEmail, remindSms,
+│   │                    remindTiming, triedSubmit, lastBooking)
+│   ├── Avatar
+│   ├── SlotPicker
+│   ├── CaHint
+│   └── EmptyState
+└── MessagesPage        (state: text, error)
+    ├── ConversationList ── Avatar
+    └── ChatBox ── Avatar
+```
+
+### Files
+| File | Role |
+|---|---|
+| `src/pages/BookPage.js` | Booking form and validation |
+| `src/components/SlotPicker.js` | Slot buttons for the chosen tutor |
+| `src/components/CaHint.js` | How the chosen slot lines up with the next CA |
+| `src/pages/MessagesPage.js` | Messages page |
+| `src/components/ConversationList.js`, `ChatBox.js` | Chat list and chat window |
+| `src/App.js` (Member 2 section) | `bookSession`, `sendMessage`, `markConversationRead`, `openChat`, `handleSelectChat`, `unreadCount` |
+| `src/data/mockData.js` | `initialMessages`, slots `s8`–`s13` |
+
+### Planned API endpoints (CA2)
+| Method | Path | Purpose | Request body | Response |
+|---|---|---|---|---|
+| POST | `/api/sessions` | Book a slot | `{ slotId, moduleCode, topic, notes, reminders }` | `201` + session (`status: "Requested"`); `409` slot already taken |
+| GET | `/api/messages` | My conversations | none | `200` + array of messages to or from me |
+| POST | `/api/messages` | Send a message | `{ toId, text }` | `201` + message; `400` empty or too long |
+| PATCH | `/api/messages/read` | Mark a chat as read | `{ fromId }` | `200` |
+
+### Individual contribution (Member 2)
+- **Created:** Booking page, Messages page, `SlotPicker`, `CaHint`, `ConversationList`, `ChatBox`, the booking and message handlers in `App.js`, and the Message table.
+- **Code explanation (video):** _link_
+- **Improvement after feedback/testing:** _to fill in_
+- **Commit / file reference:** _commit links_
+
+---
+
+## Part 3: Sessions, ratings & calendar (Member 3: Khaing Khant Zaw, 25038301)
+
+### What it covers
+Students see their own sessions, cancel upcoming ones and rate completed ones. Everyone who is logged in sees a month calendar of sessions, open slots and CA dates. The Home page numbers are worked out from the shared data.
+
+### Features
+| Page / component | Features |
+|---|---|
+| My Sessions (`MySessionsPage`) | Tabs: Upcoming, Completed, Cancelled (with counts and an empty state for each). Cancel needs a reason, and a session on or before today can't be cancelled. Rate a completed session once (`ReviewForm`: 1–5 stars required, comment 10–300 characters); after that the review is shown instead of the button. |
+| Calendar (`CalendarPage`) | Month grid (`CalendarGrid`) with previous / next month. Colour key; show or hide sessions, open slots and CA dates. Click a day to see its events (`DayAgenda`). CA dates come from the Staff Panel's shared `assessments`. |
+| Home (numbers) | Verified tutors, modules, open slots and completed sessions counted from state; "Upcoming CAs" with days left. |
+
+### Component tree (Part 3)
+```
+App  (state: sessions, reviews, assessments, slots)
+├── MySessionsPage      (state: activeTab, cancellingId, cancelReason, cancelError, ratingId)
+│   ├── Tabs
+│   ├── EmptyState
+│   ├── SessionCard ×n ── Avatar · StatusBadge
+│   └── ReviewForm      (state: rating, comment, errors)
+│       └── StarInput
+└── CalendarPage        (state: year, month, selectedDate, show)
+    ├── CalendarGrid
+    └── DayAgenda ── EmptyState
+```
+
+### Files
+| File | Role |
+|---|---|
+| `src/pages/MySessionsPage.js` | The student's sessions, cancel and rate |
+| `src/components/SessionCard.js`, `ReviewForm.js`, `StarInput.js` | Session card, review form, clickable stars |
+| `src/pages/CalendarPage.js` | Month calendar |
+| `src/components/CalendarGrid.js`, `DayAgenda.js` | Month grid and day panel |
+| `src/data/helpers.js` (used, written by Member 4) | `formatDate`, `daysBetween`, `getUser`, `getModule` |
+| `src/pages/HomePage.js` (numbers) | Live stats and "Upcoming CAs" |
+| `src/App.js` (Member 3 section) | `handleCancelSession`, `handleAddReview` (also adds the review to the tutor's profile, so Find a Tutor's stars update) |
+| `src/data/mockData.js` | Review table (`initialReviews`), extra test sessions `ses7`–`ses9` and their slots `s14`–`s16` |
+
+### Planned API endpoints (CA2)
+| Method | Path | Purpose | Request body | Response |
+|---|---|---|---|---|
+| GET | `/api/sessions/mine` | The logged-in student's sessions | none | `200` + array of sessions |
+| PATCH | `/api/sessions/:id/status` | Cancel a session | `{ status: "Cancelled", cancelReason }` | `200` + session; `400` no reason or too late |
+| GET | `/api/reviews?tutorId=` | A tutor's reviews | none | `200` + array of reviews |
+| POST | `/api/reviews` | Rate a completed session | `{ sessionId, rating, comment }` | `201` + review; `400` invalid; `409` already rated |
+
+### Individual contribution (Member 3)
+- **Created:** My Sessions page, Calendar page, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, the Home page numbers, `handleCancelSession` and `handleAddReview` in `App.js`, the Review table and extra test sessions.
+- **Code explanation (video):** _link_ (topic: `ReviewForm`: controlled inputs, validation and passing the review up to `App`)
+- **Improvement after feedback/testing:** when the four branches were tested together before merging, my test slots turned out to use the same ids (`s8`–`s10`) as Member 2's new slots. A session would then show another tutor's date and time, and React would warn about duplicate keys. My slots were renamed (now `s14`–`s16`) and my sessions point to the new ids, so every session finds the right slot.
+- **Commit / file reference:**
+  | Feature | Commit | Files |
+  |---|---|---|
+  | Review table + test sessions | [7c4071e](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/7c4071e) | `mockData.js` |
+  | Home page live numbers | [7d7a840](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/7d7a840) | `HomePage.js` |
+  | Session card | [48e8687](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/48e8687) | `SessionCard.js` |
+  | My Sessions tabs | [ecadbe6](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/ecadbe6) | `MySessionsPage.js`, `App.js` |
+  | Cancel with a reason | [c3c304b](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/c3c304b) | `MySessionsPage.js`, `App.js` |
+  | Star picker | [f0398de](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/f0398de) | `StarInput.js` |
+  | Review form + validation | [bd8db1b](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/bd8db1b) | `ReviewForm.js` |
+  | One review per session | [b84e289](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/b84e289) | `MySessionsPage.js`, `App.js` |
+  | Calendar grid | [98faaff](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/98faaff) | `CalendarGrid.js` |
+  | Day agenda | [9c874ae](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/9c874ae) | `DayAgenda.js` |
+  | Calendar page | [46cf522](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/46cf522) | `CalendarPage.js`, `App.js` |
+
+---
+
+## Part 4: Tutor Dashboard & Staff Panel (Member 4: Hpone Depar, 25037384)
+
+Full notes (features, component tree, data entities, every endpoint, contribution evidence): **[docs/member4-tutor-dashboard-staff-panel.md](docs/member4-tutor-dashboard-staff-panel.md)**
+
+### What it covers
+The tools for the people who run tutoring. Peer tutors manage their free times and move sessions through Accepted, Completed or No-show. RP staff add, edit and remove CA dates and modules (next to Member 1's Tutors tab).
+
+### Features
+| Page / component | Features |
+|---|---|
+| Tutor Dashboard (`TutorDashboardPage`) | "Logged in as" line. Tabs with counts: My free times, Student's request, Confirmed sessions. Session cards show the date, time, student, tutor, module and notes. **✅ Accept** a request; then **✅ Done** or **Student didn't come**. Finished sessions' times leave My free times. |
+| Free times (`SlotForm`) | Add (required fields, not in the past, end after start), edit (form fills in, "💾 Save changes" / Cancel), remove (a booked time's session becomes Cancelled). Booked times show who booked them. |
+| Staff Panel (`AdminPage`) | Tabs: Tutors (Member 1), CA dates, Modules. |
+| CA dates (`CaDateManager`) | Add, edit, remove. Module, title and date required; no duplicate title for the same module. |
+| Modules (`ModuleManager`) | Add (4-character unique code + name), edit the name (code locked), remove. |
+
+### Component tree (Part 4)
+```
+App  (state: users, modules, assessments, slots, sessions)
+├── TutorDashboardPage   (state: activeTab)
+│   ├── Tabs
+│   ├── SlotForm         (state: date, startTime, endTime, error, editingId)
+│   └── TutorSessionCard ×n   (children = action buttons)
+└── AdminPage            (state: activeTab)
+    ├── Tabs
+    ├── StaffTutorsTab   (Member 1)
+    ├── CaDateManager    (state: moduleCode, title, date, error, editingId)
+    └── ModuleManager    (state: code, name, error, editingCode)
+```
+
+### Planned API endpoints (CA2)
+| Method | Path | Purpose | Request body | Response |
+|---|---|---|---|---|
+| PATCH | `/api/sessions/:id/status` | Accept / complete / no-show | `{ status }` | `200` + session; `400` invalid change |
+| GET | `/api/tutors/:id/slots` | A tutor's free times | none | `200` + array of slots |
+| POST | `/api/slots` | Add a free time | `{ date, startTime, endTime }` | `201` + slot; `400` past date / end before start |
+| PUT | `/api/slots/:id` | Edit a free time | `{ date, startTime, endTime }` | `200` + slot; `400` |
+| DELETE | `/api/slots/:id` | Remove a free time (cancels its booking) | none | `204` |
+| GET / POST | `/api/modules` | List / add modules | `{ code, name }` | `200` list · `201` module; `409` code exists |
+| PUT / DELETE | `/api/modules/:code` | Rename / remove a module | `{ name }` | `200` module · `204` |
+| GET / POST | `/api/assessments` | List / add CA dates | `{ moduleCode, title, date }` | `200` list · `201` assessment; `400` duplicate |
+| PUT / DELETE | `/api/assessments/:id` | Edit / remove a CA date | `{ moduleCode, title, date }` | `200` assessment · `204` |
+
+### Individual contribution (Member 4)
+- **Created:** Tutor Dashboard page, Staff Panel page, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, the Member 4 handlers in `App.js`, and the Module, Assessment and Slot tables.
+- **Code explanation (video):** _link_ (topic: CRUD logic for free times, CA dates and modules)
+- **Improvement after feedback/testing:** removing a row while editing it left the form stuck in "Save changes" mode, so `handleDelete` now leaves edit mode first. Finished sessions' times now leave My free times.
+- **Commit / file reference:** _commit hash(es)_
+
+---
+
+## AI use acknowledgement
+
+The team used an AI assistant (Claude) to help draft parts of the code and this documentation. Each member reviewed and tested their own part and can explain and change every line of it.
+
+- **Part 1:** code and documentation drafted with AI help; reviewed and tested by Member 1.
+- **Part 2:** _Member 2 to describe_
+- **Part 3:** _Member 3 to describe_
+- **Part 4:** components and documentation drafted with AI help, based on the team's prototype design; reviewed and tested by Member 4.

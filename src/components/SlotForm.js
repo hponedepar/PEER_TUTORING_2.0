@@ -1,116 +1,102 @@
 import { useState } from "react";
 import { TODAY } from "../data/mockData";
-import { toMinutes } from "../data/helpers";
 
-const EMPTY_FORM = { date: "", startTime: "", endTime: "" };
+// My free times: form to add or edit a free time, and the list of my times
+function SlotForm({ slots, onAddSlot, onEditSlot, onDeleteSlot }) {
+  // Form inputs
+  const [date, setDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [error, setError] = useState("");
+  // Id of the time being edited ("" = adding a new one)
+  const [editingId, setEditingId] = useState("");
 
-// Tutor Dashboard > "My availability" form for adding a new time slot.
-// Props:
-//   existingSlots = this tutor's slots, used to stop overlapping slots
-//   onAddSlot     = function from App.js that saves the new slot
-function SlotForm({ existingSlots, onAddSlot }) {
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [errors, setErrors] = useState({});
-
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    // Clear this field's error (and the overlap error) as soon as the tutor edits it.
-    setErrors({ ...errors, [e.target.name]: "", overlap: "" });
+  // Empty the form and go back to "add" mode
+  function resetForm() {
+    setDate("");
+    setStartTime("");
+    setEndTime("");
+    setError("");
+    setEditingId("");
   }
 
-  function validate() {
-    const newErrors = {};
+  // Edit button: copy the slot's values into the form
+  function startEdit(slot) {
+    setDate(slot.date);
+    setStartTime(slot.startTime);
+    setEndTime(slot.endTime);
+    setError("");
+    setEditingId(slot.id);
+  }
 
-    // 1. Required fields and no past dates
-    if (!form.date) newErrors.date = "Pick a date.";
-    else if (form.date < TODAY) newErrors.date = "Date cannot be in the past.";
-    if (!form.startTime) newErrors.startTime = "Pick a start time.";
-    if (!form.endTime) newErrors.endTime = "Pick an end time.";
+  // Cancel button: stop editing without saving
+  function handleCancel(event) {
+    event.preventDefault();
+    resetForm();
+  }
 
-    // 2. Length of the slot: end after start, between 30 minutes and 3 hours
-    if (form.startTime && form.endTime) {
-      const length = toMinutes(form.endTime) - toMinutes(form.startTime);
-      if (length <= 0) newErrors.endTime = "End time must be after start time.";
-      else if (length < 30) newErrors.endTime = "Slots must be at least 30 minutes.";
-      else if (length > 180) newErrors.endTime = "Slots can be at most 3 hours.";
+  // Remove button: stop editing first if this is the time being edited
+  function handleDelete(slotId) {
+    if (slotId === editingId) {
+      resetForm();
     }
+    onDeleteSlot(slotId);
+  }
 
-    // 3. Overlap check, only when everything else is fine.
-    // Two slots on the same day overlap when: newStart < oldEnd AND newEnd > oldStart.
-    if (Object.keys(newErrors).length === 0) {
-      const newStart = toMinutes(form.startTime);
-      const newEnd = toMinutes(form.endTime);
-      const clash = existingSlots.find(
-        (s) => s.date === form.date && newStart < toMinutes(s.endTime) && newEnd > toMinutes(s.startTime)
-      );
-      if (clash) {
-        newErrors.overlap = `This overlaps your slot ${clash.startTime} - ${clash.endTime} on the same day.`;
+  // Validate, then add or save the free time
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    if (date === "" || startTime === "" || endTime === "") {
+      setError("Please fill in the date, start and end time.");
+    } else if (date < TODAY) {
+      setError("Date cannot be in the past.");
+    } else if (endTime <= startTime) {
+      setError("End time must be after start time.");
+    } else {
+      if (editingId !== "") {
+        onEditSlot({ id: editingId, date, startTime, endTime });
+      } else {
+        onAddSlot({ date, startTime, endTime });
       }
-    }
-
-    return newErrors;
-  }
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    const newErrors = validate();
-    setErrors(newErrors);
-
-    if (Object.keys(newErrors).length === 0) {
-      onAddSlot(form);
-      setForm(EMPTY_FORM);
+      resetForm();
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      <div className="slot-form-row">
-        <div className="field">
-          <label htmlFor="slot-date">Date</label>
-          <input
-            id="slot-date"
-            type="date"
-            name="date"
-            min={TODAY}
-            value={form.date}
-            onChange={handleChange}
-            className={errors.date ? "invalid" : ""}
-          />
-          {errors.date && <span className="error-text">{errors.date}</span>}
-        </div>
+    <>
+      <form onSubmit={handleSubmit} className={editingId !== "" ? "editing" : ""}>
+        <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+        <input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} />
+        <input type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} />
+        <button className="btn btn-primary">{editingId !== "" ? "💾 Save changes" : "+ Add free time"}</button>
+        {editingId !== "" && <button className="btn btn-ghost" onClick={handleCancel}>Cancel</button>}
+        {error && <p className="error-text">{error}</p>}
+      </form>
 
-        <div className="field">
-          <label htmlFor="slot-start">Start</label>
-          <input
-            id="slot-start"
-            type="time"
-            name="startTime"
-            value={form.startTime}
-            onChange={handleChange}
-            className={errors.startTime ? "invalid" : ""}
-          />
-          {errors.startTime && <span className="error-text">{errors.startTime}</span>}
-        </div>
-
-        <div className="field">
-          <label htmlFor="slot-end">End</label>
-          <input
-            id="slot-end"
-            type="time"
-            name="endTime"
-            value={form.endTime}
-            onChange={handleChange}
-            className={errors.endTime ? "invalid" : ""}
-          />
-          {errors.endTime && <span className="error-text">{errors.endTime}</span>}
-        </div>
-
-        <button type="submit" className="btn btn-primary">
-          + Add slot
-        </button>
-      </div>
-      {errors.overlap && <p className="error-text">{errors.overlap}</p>}
-    </form>
+      <ul className="item-list">
+        {slots.map((slot) => (
+          <li key={slot.id} className={slot.id === editingId ? "item-row editing" : "item-row"}>
+            <span className="item-text">
+              📅 {slot.date} &nbsp;·&nbsp; 🕒 {slot.startTime} - {slot.endTime}{" "}
+              <span className={slot.isBooked ? "pill pill-booked" : "pill pill-free"}>
+                {slot.isBooked ? "Booked" : "Free"}
+              </span>
+              {/* Who booked it (the dashboard adds studentName, topic, moduleCode, sessionStatus) */}
+              {slot.studentName !== "" && (
+                <span className="item-sub">
+                  🎓 {slot.studentName} · 📘 {slot.moduleCode} · {slot.topic} · <em>{slot.sessionStatus}</em>
+                </span>
+              )}
+            </span>
+            <span className="item-actions">
+              <button className="btn btn-ghost btn-sm" onClick={() => startEdit(slot)}>✏️ Edit</button>
+              <button className="btn btn-danger-ghost btn-sm" onClick={() => handleDelete(slot.id)}>❌ Remove</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
