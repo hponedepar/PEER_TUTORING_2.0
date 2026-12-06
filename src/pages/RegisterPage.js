@@ -162,6 +162,7 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState(""); // the password typed a second time
+  const [showPassword, setShowPassword] = useState(false); // "Show password" checkbox
   const [diploma, setDiploma] = useState("");
   const [year, setYear] = useState("");
   // Tutor only: an array of objects, one per module row, e.g. [{ code: "C304", grade: "A" }]
@@ -340,7 +341,8 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           <label htmlFor="reg-password">Password *</label>
           <input
             id="reg-password"
-            type="password"
+            // Ternary: plain text when "Show password" is ticked, hidden dots otherwise
+            type={showPassword ? "text" : "password"}
             className={errors.password ? "invalid" : ""}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -356,7 +358,7 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           <label htmlFor="reg-confirm-password">Confirm password *</label>
           <input
             id="reg-confirm-password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             className={errors.confirmPassword ? "invalid" : ""}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -364,6 +366,12 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           {/* Only shows after the first submit, like the other errors */}
           {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
         </div>
+
+        {/* One checkbox shows or hides both password boxes */}
+        <label className="checkbox-field">
+          <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+          {" "}Show password
+        </label>
 
         <div className="form-grid">
           <div className="field">

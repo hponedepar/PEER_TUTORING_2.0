@@ -16,6 +16,7 @@ function LoginPage({ users, onLogin, onNavigate }) {
   const [idOrEmail, setIdOrEmail] = useState(""); // what is typed in "Student ID or email"
   const [password, setPassword] = useState(""); // what is typed in "Password"
   const [error, setError] = useState(""); // error message to show ("" = no error)
+  const [showPassword, setShowPassword] = useState(false); // "Show password" checkbox
 
   // ---------------------------------------------------------------------------
   // SUBMIT HANDLER (Lesson 11: handling submissions)
@@ -87,13 +88,20 @@ function LoginPage({ users, onLogin, onNavigate }) {
           <label htmlFor="login-password">Password *</label>
           <input
             id="login-password"
-            type="password"
+            // Ternary: plain text when "Show password" is ticked, hidden dots otherwise
+            type={showPassword ? "text" : "password"}
             className={error ? "invalid" : ""}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <span className="hint">Demo accounts use the password password123.</span>
         </div>
+
+        {/* Controlled checkbox: checked comes from state, onChange updates it */}
+        <label className="checkbox-field">
+          <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+          {" "}Show password
+        </label>
 
         <div className="form-actions">
           {/* type="button" so this button does NOT submit the form */}
