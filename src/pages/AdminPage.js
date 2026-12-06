@@ -4,7 +4,7 @@ import CaDateManager from "../components/CaDateManager";
 import ModuleManager from "../components/ModuleManager";
 
 // Staff Panel for RP staff: tutor approvals, CA dates, modules
-function AdminPage({ modules, assessments, onAddModule, onDeleteModule, onAddAssessment, onDeleteAssessment }) {
+function AdminPage({ modules, assessments, onAddModule, onEditModule, onDeleteModule, onAddAssessment, onEditAssessment, onDeleteAssessment }) {
   // Which tab is open
   const [activeTab, setActiveTab] = useState("cas");
 
@@ -28,11 +28,17 @@ function AdminPage({ modules, assessments, onAddModule, onDeleteModule, onAddAss
           assessments={assessments}
           modules={modules}
           onAddAssessment={onAddAssessment}
+          onEditAssessment={onEditAssessment}
           onDeleteAssessment={onDeleteAssessment}
         />
       )}
       {activeTab === "modules" && (
-        <ModuleManager modules={modules} onAddModule={onAddModule} onDeleteModule={onDeleteModule} />
+        <ModuleManager
+          modules={modules}
+          onAddModule={onAddModule}
+          onEditModule={onEditModule}
+          onDeleteModule={onDeleteModule}
+        />
       )}
     </div>
   );

@@ -874,3 +874,114 @@ main.container { flex: 1; padding-top: 2.25rem; padding-bottom: 4rem; }
 .tutor-dash .field input { font-size: 1.05rem; }
 
 
+
+/* ===================== Add / edit forms and item lists (Tutor Dashboard + Staff Panel) ===================== */
+/* Same comic theme: only layout, spacing and simple hover/focus feedback */
+
+/* Form: inputs and buttons on one row, wrap on small screens */
+.card form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  margin-bottom: 1.1rem;
+  background: var(--paper);
+  border: 2px dashed var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+/* Inputs look like the rest of the app's fields */
+.card form input,
+.card form select {
+  flex: 1 1 150px;
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  background: var(--sheet);
+  transition: box-shadow 0.12s, background 0.12s;
+}
+
+.card form input:focus,
+.card form select:focus {
+  outline: none;
+  background: #fffdf3;
+  box-shadow: var(--pop-sm);
+}
+
+.card form input:disabled { background: var(--paper-2); color: var(--muted); cursor: not-allowed; }
+
+/* Error message takes its own line under the form */
+.card form .error-text { flex-basis: 100%; margin: 0.2rem 0 0; }
+
+/* Edit mode: yellow caption-box colour so it's clear you're editing */
+.card form.editing { background: #fff6d1; border: 2px solid var(--yellow); }
+
+/* List: one tidy row per item, text on the left, buttons on the right */
+.item-list { list-style: none; margin: 0; padding: 0; }
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1.5px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  transition: background 0.12s;
+}
+
+.item-row:last-child { border-bottom: none; }
+.item-row:hover { background: #fffbea; }
+.item-row.editing { background: #fff6d1; box-shadow: inset 4px 0 0 var(--yellow); }
+
+.item-text { font-size: 1.02rem; }
+.item-actions { display: flex; gap: 0.5rem; }
+
+/* Small status pill: Free / Booked */
+.pill {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  border: var(--line-thin);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.pill-free { background: var(--lime); }
+.pill-booked { background: var(--paper-2); color: var(--muted); }
+
+/* Edit / Remove button hover colours */
+.btn-ghost:hover:not(:disabled) { background: var(--yellow); }
+.btn-danger-ghost:hover:not(:disabled) { background: var(--danger); color: #fff; }
+
+/* Session card buttons sit together on the right */
+.session-actions .btn { min-width: 110px; }
+
+@media (max-width: 600px) {
+  .card form .btn { flex: 1 1 100%; }
+  .item-actions { width: 100%; }
+  .item-actions .btn { flex: 1; }
+}
+
+/* ===================== Connected info: names, date and time ===================== */
+.dash-welcome { margin: -0.4rem 0 1rem; color: var(--ink-2); font-size: 1.05rem; }
+
+/* Small grey line under a booked slot: who booked it */
+.item-sub { display: block; margin-top: 0.25rem; font-size: 0.9rem; color: var(--muted); }
+
+/* Session card details: label + value rows */
+.session-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.4rem 1rem; margin: 0.6rem 0; }
+.session-details p { margin: 0; font-size: 1rem; }
+.detail-label {
+  display: inline-block;
+  min-width: 64px;
+  margin-right: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.session-notes { margin: 0.4rem 0 0; }

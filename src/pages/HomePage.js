@@ -55,8 +55,8 @@ function HomePage() {
           {steps.map((step, i) => (
             <div key={step.title} className="step card">
               <span className="step-number">
-                {String(i + 1).padStart(2, "0")}
-                <small>/{String(steps.length).padStart(2, "0")}</small>
+                {"0" + (i + 1)}
+                <small>/{"0" + steps.length}</small>
               </span>
               <span className="step-icon">{step.icon}</span>
               <h3>{step.title}</h3>

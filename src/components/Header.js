@@ -29,7 +29,7 @@ function Header({ pages, page, onNavigate }) {
               className={page === link.id ? "nav-link active" : "nav-link"}
               onClick={() => onNavigate(link.id)}
             >
-              <span className="nav-index">{String(i + 1).padStart(2, "0")}</span>
+              <span className="nav-index">{"0" + (i + 1)}</span>
               {link.label}
             </button>
           ))}
