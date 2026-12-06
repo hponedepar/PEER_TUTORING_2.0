@@ -324,12 +324,13 @@ Students and tutors register and log in. Only staff can open the Staff Panel, an
 ### Features
 | Page / component | Features |
 |---|---|
-| Register | Choose Student or Tutor. Validates name, 8-digit student ID, `@myrp.edu.sg` email, no duplicate ID or email, password (at least 8 characters), diploma and year. Tutors add modules with grades (at least B+, no duplicates) and a 20 to 300 character bio. Agree checkbox. Errors show per field with a count at the top. Success toast. |
+| Register | Choose Student or Tutor. Validates name, 8-digit student ID (the box only accepts digits), `@myrp.edu.sg` email, no duplicate ID or email, password (at least 8 characters), diploma and year. Tutors add modules with grades (at least B+, no duplicates) and a 20 to 300 character bio. Agree checkbox. Errors show per field with a count at the top. Success message. |
 | Log in | Log in with student ID or email (not case-sensitive) and password. One general error message for a wrong ID/email or password. Log out button in the header. Nav shows Register + Log in when logged out, My Profile when logged in, Tutor Dashboard for tutors and Staff Panel for staff. |
 | Find a Tutor | Shows approved tutors only. Search by name or module, filter by module, sort (top rated, name, best grade), "A grades only" checkbox, result count, "No tutors match" empty state with Clear filters. |
-| Profile | Avatar, Verified sticker or status badge, rating, modules with grades, bio, reviews. Own profile: edit bio, Pending notice, or the rejection reason with an "Apply again" button. Not registered: "Register now" empty state. |
+| Profile | Avatar, Verified sticker or status badge, rating, modules with grades, bio, reviews. Own profile: edit bio (with live character count), Pending notice, or the rejection reason with an "Apply again" button. Not registered: "Register now" empty state. |
 | Staff Panel → Tutors tab (`AdminPage` → `StaffTutorsTab`) | Opens first when staff log in. Only staff see the nav link, and the page itself shows a "Staff only" lock for anyone else. Filter by Pending, Approved, Rejected or All (with counts). Approve, Reject (reason required), Revoke. Click a name to open the profile. The "Applications to check" stat and the nav badge count Pending tutors. |
 | Tutor Dashboard status notice (`TutorDashboardPage`) | A Pending tutor sees a waiting notice. A Rejected tutor sees the staff's reason and an "Apply again from My Profile" button. |
+| Feedback messages (`Toast`, shared) | A message after register, log in, log out, approve/reject and saving a bio. It stays until the user clicks × or moves to another page. |
 
 ### Page / navigation flow
 ```
@@ -344,13 +345,14 @@ Register ──(student)──────────────► My Profile
                         │
                         └──Reject (reason)──► My Profile [Rejected + reason] ──Apply again──► Pending
 ```
-Navigation is a state-based page switch in `App.js` (`page` state + nav list). React Router can replace this in CA2.
+Navigation is a state-based page switch in `App.js` (`page` state + `if / else` choosing the page component). React Router can replace this in CA2.
 
 ### Component tree (Part 1)
 ```
-App  (state: users, currentUserId, viewedUserId, page)
+App  (state: users, currentUserId, viewedUserId, page, toast)
 ├── Header / Footer / Toast            (shared)
-├── RegisterPage                       (state: form, submitted)
+├── RegisterPage                       (state: role, name, studentId, email, password, diploma, year,
+│                                              moduleRows, bio, agree, submitted)
 ├── LoginPage                          (state: idOrEmail, password, error)
 ├── BrowsePage                         (state: search, moduleCode, sortBy, topGradeOnly)
 │   ├── Avatar
@@ -367,12 +369,27 @@ App  (state: users, currentUserId, viewedUserId, page)
         └── EmptyState
 ```
 
+### React concepts used (all from C304 lessons)
+| Concept | Where |
+|---|---|
+| Function components, one per file, `export default` / `import` | every Part 1 file |
+| Props, destructuring, default values | `Avatar` (`size = "md"`), `EmptyState` (`icon = "📭"`), `showToast(message, type = "success")` |
+| `useState`, setter callback (`prev => ...`) | `App.js` (`setUsers((prevUsers) => [...prevUsers, newUser])`), `RegisterPage` module rows |
+| Controlled inputs, `onChange`, `onSubmit` + `preventDefault()` | `RegisterPage`, `LoginPage`, `ProfilePage` (bio), `BrowsePage` filters |
+| Lists with `map()` and `key` | tutor cards, module tags, dropdown options, reviews |
+| `filter()` / `reduce()` | Find a Tutor filters, tutor counts, `averageRating()` |
+| Conditional rendering (`if`, ternary, `&&`) | page switch in `App.js`, error messages, empty states, status notices |
+| Lifting state up + functions passed as props | `users` lives in `App`; pages call `onRegister`, `onLogin`, `onUpdateUser`, `onSetTutorStatus` |
+| Derived state (no extra `useState`) | `currentUser`, nav list, `tutorProfiles`, Find a Tutor results, error count |
+| Fragments `<> </>` | `ProfilePage` right-hand card |
+
 ### Files
 | File | Role |
 |---|---|
-| `src/App.js` (Part 1 sections) | Shared `users` and `currentUserId` state, nav list based on who is logged in, `login`, `logout`, `registerUser`, `updateUser`, `setTutorStatus`, `openProfile`, Staff Panel and Tutor Dashboard guards, and `tutorProfiles` built from the tutor users |
+| `src/App.js` (Part 1 sections) | Shared `users` and `currentUserId` state, nav list based on who is logged in, `login`, `logout`, `registerUser`, `updateUser`, `setTutorStatus`, `openProfile`, feedback messages (`showToast` / `closeToast`), Staff Panel and Tutor Dashboard guards, and `tutorProfiles` built from the tutor users |
 | `src/pages/LoginPage.js` | Log in form |
 | `src/components/Header.js` | Nav links, logged-in name and Log out button |
+| `src/components/Toast.js` | Feedback message with a × button |
 | `src/data/mockData.js` (User table) | Mock users (`initialUsers`), shared with the team |
 | `src/data/seedData.js` | Grades, diplomas, avatar colours, and helpers (`averageRating`, `meetsMinGrade`, `moduleLabel`) |
 | `src/pages/RegisterPage.js` | Registration form and validation |
@@ -381,6 +398,7 @@ App  (state: users, currentUserId, viewedUserId, page)
 | `src/components/StaffTutorsTab.js` | Tutor approval tab, shown inside the team's Staff Panel (`AdminPage.js`) |
 | `src/pages/TutorDashboardPage.js` (status notice) | Pending / Rejected notice for the logged-in tutor |
 | `src/components/Stars.js` | Reusable star rating |
+| `docs/member1-lesson-compliance.md` | What was changed so Part 1 only uses patterns taught in C304 |
 
 ### Mock data and planned backend entities
 Users live in `initialUsers` in `src/data/mockData.js` and reset on refresh (no backend in CA1). Tutor profiles (`tutorProfiles` in `App.js`) are built from the tutor users, so a tutor's status is stored in one place only.
@@ -430,11 +448,16 @@ In CA1 the login and staff check happen in the browser only. In CA2 the server w
 
 ### Individual contribution (Member 1)
 - **Created:** Register page, Log in page (with Log out and a staff-only Staff Panel), Find a Tutor page, Profile page, Staff Panel Tutors tab (`StaffTutorsTab`, inside the team's `AdminPage`), Pending/Rejected notice in the Tutor Dashboard, `Stars` component, user mock data and `seedData.js`, and the Part 1 state and handlers in `App.js`.
-- **Code explanation (video):** _to record. Suggested topic: the Register form validation (`validate()` in `RegisterPage.js`) or the approval flow (`setTutorStatus` in `App.js` + `StaffTutorsTab`)._
-- **Improvement after feedback/testing:** _to fill in. Example: errors only appear after the first submit, then update live, so users aren't shown red before they've typed._
-- **Commit / file reference:** _add commit links once pushed to GitHub._
-
-
+- **Code explanation (video):** the approval flow: a tutor registers (`registerUser` in `App.js` sets `status: "Pending"`), staff approve or reject in `StaffTutorsTab`, which calls `onSetTutorStatus`, and `setTutorStatus` in `App.js` updates the `users` state with `map()` so Find a Tutor, the Profile notice and the Tutor Dashboard all update at once.
+- **Improvements after feedback/testing:**
+  1. **Only use what C304 teaches.** On review, Part 1 used a few things not covered in the lessons (`useEffect` and `setTimeout` in the toast, `?.` and `??`, regular expressions, `new Set`, one big form object in state). I rewrote them with taught patterns: one `useState` per input (like L11's `description` and `quantity`), `filter` / `map` instead of `find` / `some`, `if / else` instead of `?.`, and setter callbacks (`prev => ...`) from L09. This makes every line something I can explain from the lessons. Full list: [docs/member1-lesson-compliance.md](docs/member1-lesson-compliance.md).
+  2. **Feedback messages no longer vanish on a timer.** The old toast hid itself after 3.5 seconds, so a slow reader could miss "Application sent". It now stays until the user clicks × or changes page.
+  3. **Errors only appear after the first submit**, then update live as the user types, so users are not shown red before they have typed anything.
+  4. **Comments in every Part 1 file** explain each section, so teammates (and CA2 backend work) can follow the code.
+- **Commit / file reference:**
+  - [`00d5a44`](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/00d5a44) Add Part 1 (Register, Log in, Find a Tutor, Profile, Tutors tab)
+  - [`76d6f19`](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/76d6f19) Merge Part 1 into the Tutor Dashboard and Staff Panel
+  - [`41478ee`](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/41478ee) Align Part 1 code with C304 lessons and add comments
 ---
 
 ## Part 2: Booking, reminders & chat (Member 2: Lin Htut Win, 25038212)
