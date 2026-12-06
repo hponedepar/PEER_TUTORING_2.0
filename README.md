@@ -256,7 +256,7 @@ Session status: `Requested` → `Accepted` → `Completed` / `No-show`, or `Canc
 | Part | Endpoints |
 | --- | --- |
 | 1 | `POST /api/login`, `POST /api/users`, `GET /api/tutors`, `GET/PATCH /api/users/:id`, `GET /api/staff/tutors`, `PATCH /api/staff/tutors/:id/status`, `POST /api/tutors/:id/reapply` |
-| 2 | `POST /api/sessions`, `GET /api/messages`, `POST /api/messages`, `PATCH /api/messages/read` |
+| 2 | `POST /api/sessions`, `GET /api/messages`, `POST /api/messages`, `PATCH /api/messages/read`, `POST /api/reminders` (n8n), `POST /api/chatbot/messages` (Botpress) |
 | 3 | `GET /api/sessions/mine`, `PATCH /api/sessions/:id/status` (cancel), `GET /api/reviews`, `POST /api/reviews` |
 | 4 | `PATCH /api/sessions/:id/status`, `GET /api/tutors/:id/slots`, `POST/PUT/DELETE /api/slots`, `GET/POST/PUT/DELETE /api/modules`, `GET/POST/PUT/DELETE /api/assessments` |
 
@@ -447,7 +447,7 @@ Students book a tutor's free time and choose reminders. Students and tutors mess
 | Page / component | Features |
 |---|---|
 | Booking (`BookPage`) | Choose a tutor, module and free time (`SlotPicker`; taken slots are greyed out). "Before CA" flag on slots before the module's next CA, and a `CaHint` warning if the chosen time is after it. Topic (required, max 60 characters) and notes (max 200). Email / SMS reminders and timing. Errors only after the first "Send request", with an error count. Blocks a slot that clashes with another of the student's sessions. Success box after booking. |
-| Messages (`MessagesPage`) | `ConversationList` with last message and unread count; `ChatBox` with your bubbles on the right. Empty message and messages over 500 characters are blocked. Opening a chat marks it read. Unread total shows as a badge on the Messages nav link. |
+| Messages (`MessagesPage`) | `ConversationList` with last message and unread count; `ChatBox` with your bubbles on the right, "Sent / Seen" status and suggested quick replies. Empty message and messages over 500 characters are blocked. Opening a chat marks it read. Unread total shows as a badge on the Messages nav link. After booking, "Message {tutor}" opens that chat straight away. |
 
 ### Component tree (Part 2)
 ```
@@ -481,6 +481,18 @@ App  (state: sessions, slots, messages, selectedTutorId, selectedChatId)
 | GET | `/api/messages` | My conversations | none | `200` + array of messages to or from me |
 | POST | `/api/messages` | Send a message | `{ toId, text }` | `201` + message; `400` empty or too long |
 | PATCH | `/api/messages/read` | Mark a chat as read | `{ fromId }` | `200` |
+
+#### Planned integrations (CA2)
+| Tool | What it will do | How it connects |
+|---|---|---|
+| **n8n** (workflow automation) | Send the booking reminders the student chose (email / SMS, "1 day before" etc.), and notify the student when a tutor accepts or declines | When a session is created or its status changes, our backend calls an n8n webhook. n8n waits until the reminder time, then sends the email / SMS |
+| **Botpress** (chatbot) | A "PeerTutor Assistant" chat in Messages that answers common questions (how booking works, CA dates, cancellation rules) and can suggest open slots | The Messages page sends the student's text to our backend, which forwards it to Botpress and returns the bot's reply as a message |
+
+| Method | Path | Purpose | Request body | Response |
+|---|---|---|---|---|
+| POST | `/api/reminders` | Our backend schedules a reminder (forwards to the n8n webhook) | `{ sessionId, email, sms, timing }` | `201` + `{ reminderId, sendAt }` |
+| POST | `<n8n-url>/webhook/session-reminder` | n8n workflow trigger (called by our backend, not the React app) | `{ sessionId, studentName, studentEmail, tutorName, date, startTime, channels, timing }` | `200` |
+| POST | `/api/chatbot/messages` | Send a message to the PeerTutor Assistant (backend forwards to Botpress) | `{ text }` | `200` + `{ reply, suggestions }` |
 
 ### Individual contribution (Member 2)
 - **Created:** Booking page, Messages page, `SlotPicker`, `CaHint`, `ConversationList`, `ChatBox`, the booking and message handlers in `App.js`, and the Message table.
@@ -613,6 +625,7 @@ I wrote the endpoint each handler will call as a comment above it in `App.js`, s
 
 | Method | Path | Purpose | Request body | Response |
 |---|---|---|---|---|
+
 | PATCH | `/api/sessions/:id/status` | Accept / complete / no-show | `{ status }` | `200` + session; `400` invalid change |
 | GET | `/api/tutors/:id/slots` | A tutor's free times | none | `200` + array of slots |
 | POST | `/api/slots` | Add a free time | `{ date, startTime, endTime }` | `201` + slot; `400` past date / end before start |
@@ -649,6 +662,6 @@ I wrote the endpoint each handler will call as a comment above it in `App.js`, s
 The team used an AI assistant (Claude) to help draft parts of the code and this documentation. Each member reviewed and tested their own part and can explain and change every line of it.
 
 - **Part 1:** code and documentation drafted with AI help; reviewed and tested by Member 1.
-- **Part 2:** _ Used claude to draft documentations of CA specs to know more better in understanding writing the code, also Used claude to test any errors and bugs found in my code
+- **Part 2:** Used claude to draft documentations of CA specs to know more better in understanding writing the code, also Used claude to test any errors and bugs found in my code
 - **Part 3:** _Member 3 to describe_
 - **Part 4:** I used Claude to help draft my components and documentation from our team's prototype design,and to help merge everyone's branches and find bugs. I reviewed and tested my code, I used chatGPT to explain some logic to me that i had difficulty to understand step by step so that I can explain and change every part of it.
