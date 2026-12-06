@@ -4,10 +4,6 @@
 import { formatDate } from "../data/helpers";
 
 // Tells the student how their chosen slot lines up with the module's next CA.
-// Props:
-//   ca       - { title, date } of the module's next CA (from the assessments list)
-//   slotDate - "YYYY-MM-DD" of the chosen slot, or "" if none picked yet
-//   moduleCode
 // Dates are "YYYY-MM-DD" text, so comparing them with < and === works like comparing dates.
 function CaHint({ ca, slotDate, moduleCode }) {
   const caText = moduleCode + " " + ca.title + " on " + formatDate(ca.date);
