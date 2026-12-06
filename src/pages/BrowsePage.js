@@ -90,8 +90,19 @@ function BrowsePage({ users, modules, onViewProfile }) {
   });
 
   // ---------------------------------------------------------------------------
-  // EVENT HANDLER: put every filter back to its starting value.
+  // EVENT HANDLERS
   // ---------------------------------------------------------------------------
+
+  // Change the selected module. "Best grade" sorting only works when a module is
+  // picked, so going back to "All modules" also switches the sort back to "Top rated".
+  function changeModule(newModuleCode) {
+    setModuleCode(newModuleCode);
+    if (newModuleCode === "" && sortBy === "grade") {
+      setSortBy("rating");
+    }
+  }
+
+  // Put every filter back to its starting value.
   function clearFilters() {
     setSearch("");
     setModuleCode("");
@@ -127,7 +138,7 @@ function BrowsePage({ users, modules, onViewProfile }) {
         {/* Module dropdown: one <option> per module, made with map() */}
         <div className="field">
           <label htmlFor="browse-module">Module</label>
-          <select id="browse-module" value={moduleCode} onChange={(e) => setModuleCode(e.target.value)}>
+          <select id="browse-module" value={moduleCode} onChange={(e) => changeModule(e.target.value)}>
             <option value="">All modules</option>
             {modules.map((m) => (
               <option key={m.code} value={m.code}>

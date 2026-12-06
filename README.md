@@ -54,7 +54,7 @@ Data is mock data in `src/data/mockData.js`, so every change resets when the pag
 
 | Member | Name / Student ID | Part | Pages and components they own |
 | --- | --- | --- | --- |
-| 1 | Min Thuka / 25040239 | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
+| 1 | Min Thu Kha / 25040239 | Registration and tutor approval | `RegisterPage`, `LoginPage`, `BrowsePage` (Find a Tutor), `ProfilePage`, `StaffTutorsTab`, `Stars`, `Header` (login), `seedData.js`, User table |
 | 2 | Lin Htut Win / 25038212 | Booking, reminders and chat | `BookPage`, `MessagesPage`, `SlotPicker`, `CaHint`, `ChatBox`, `ConversationList`, Message table |
 | 3 | Khaing Khant Zaw / 25038301 | Sessions, ratings and calendar | `MySessionsPage`, `CalendarPage`, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, Home page numbers, Review table |
 | 4 | Hpone Depar / 25037384 | Tutor Dashboard and Staff Panel | `TutorDashboardPage`, `AdminPage`, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, Module / Assessment / Slot tables |
@@ -65,7 +65,7 @@ Shared by everyone: `App.js` (each member's state and handlers are in a commente
 
 | GitHub account | Member |
 | --- | --- |
-| `minthukha02` | 1 – Min Thuka |
+| `minthukha02` | 1 – Min Thu Kha |
 | `linhtutwin2711` | 2 – Lin Htut Win |
 | `Leon-a11y-alt` | 3 – Khaing Khant Zaw |
 | `hponedepar` | 4 – Hpone Depar (repo owner, also merged all branches) |
@@ -277,7 +277,7 @@ Current frontend state (demo logins from §3). All images are in `docs/screensho
 
 ![Home](docs/screenshots/00-home.jpg)
 
-**Member 1 – Min Thuka: registration, login, profiles, tutor approval**
+**Member 1 – Min Thu Kha: registration, login, profiles, tutor approval**
 
 | Find a Tutor | Register |
 | --- | --- |
@@ -311,7 +311,7 @@ Current frontend state (demo logins from §3). All images are in `docs/screensho
 
 ---
 
-## Part 1: Registration & tutor approval (Member 1: Min Thuka, 25040239)
+## Part 1: Registration & tutor approval (Member 1: Min Thu Kha, 25040239)
 
 ### What it covers
 Students and tutors register and log in. Only staff can open the Staff Panel, and only tutors can open the Tutor Dashboard. New tutors wait as **Pending** until staff approve them. Approved tutors appear in **Find a Tutor**, and anyone can open a tutor's **Profile**.
@@ -324,12 +324,13 @@ Students and tutors register and log in. Only staff can open the Staff Panel, an
 ### Features
 | Page / component | Features |
 |---|---|
-| Register | Choose Student or Tutor. Validates name, 8-digit student ID, `@myrp.edu.sg` email, no duplicate ID or email, password (at least 8 characters), diploma and year. Tutors add modules with grades (at least B+, no duplicates) and a 20 to 300 character bio. Agree checkbox. Errors show per field with a count at the top. Success toast. |
+| Register | Choose Student or Tutor. Validates name, 8-digit student ID (the box only accepts digits), `@myrp.edu.sg` email, no duplicate ID or email, password (at least 8 characters), diploma and year. Tutors add modules with grades (at least B+, no duplicates) and a 20 to 300 character bio. Agree checkbox. Errors show per field with a count at the top. Success message. |
 | Log in | Log in with student ID or email (not case-sensitive) and password. One general error message for a wrong ID/email or password. Log out button in the header. Nav shows Register + Log in when logged out, My Profile when logged in, Tutor Dashboard for tutors and Staff Panel for staff. |
 | Find a Tutor | Shows approved tutors only. Search by name or module, filter by module, sort (top rated, name, best grade), "A grades only" checkbox, result count, "No tutors match" empty state with Clear filters. |
-| Profile | Avatar, Verified sticker or status badge, rating, modules with grades, bio, reviews. Own profile: edit bio, Pending notice, or the rejection reason with an "Apply again" button. Not registered: "Register now" empty state. |
+| Profile | Avatar, Verified sticker or status badge, rating, modules with grades, bio, reviews. Own profile: edit bio (with live character count), Pending notice, or the rejection reason with an "Apply again" button. Not registered: "Register now" empty state. |
 | Staff Panel → Tutors tab (`AdminPage` → `StaffTutorsTab`) | Opens first when staff log in. Only staff see the nav link, and the page itself shows a "Staff only" lock for anyone else. Filter by Pending, Approved, Rejected or All (with counts). Approve, Reject (reason required), Revoke. Click a name to open the profile. The "Applications to check" stat and the nav badge count Pending tutors. |
 | Tutor Dashboard status notice (`TutorDashboardPage`) | A Pending tutor sees a waiting notice. A Rejected tutor sees the staff's reason and an "Apply again from My Profile" button. |
+| Feedback messages (`Toast`, shared) | A message after register, log in, log out, approve/reject and saving a bio. It stays until the user clicks × or moves to another page. |
 
 ### Page / navigation flow
 ```
@@ -344,13 +345,14 @@ Register ──(student)──────────────► My Profile
                         │
                         └──Reject (reason)──► My Profile [Rejected + reason] ──Apply again──► Pending
 ```
-Navigation is a state-based page switch in `App.js` (`page` state + nav list). React Router can replace this in CA2.
+Navigation is a state-based page switch in `App.js` (`page` state + `if / else` choosing the page component). React Router can replace this in CA2.
 
 ### Component tree (Part 1)
 ```
-App  (state: users, currentUserId, viewedUserId, page)
+App  (state: users, currentUserId, viewedUserId, page, toast)
 ├── Header / Footer / Toast            (shared)
-├── RegisterPage                       (state: form, submitted)
+├── RegisterPage                       (state: role, name, studentId, email, password, diploma, year,
+│                                              moduleRows, bio, agree, submitted)
 ├── LoginPage                          (state: idOrEmail, password, error)
 ├── BrowsePage                         (state: search, moduleCode, sortBy, topGradeOnly)
 │   ├── Avatar
@@ -367,12 +369,27 @@ App  (state: users, currentUserId, viewedUserId, page)
         └── EmptyState
 ```
 
+### React concepts used (all from C304 lessons)
+| Concept | Where |
+|---|---|
+| Function components, one per file, `export default` / `import` | every Part 1 file |
+| Props, destructuring, default values | `Avatar` (`size = "md"`), `EmptyState` (`icon = "📭"`), `showToast(message, type = "success")` |
+| `useState`, setter callback (`prev => ...`) | `App.js` (`setUsers((prevUsers) => [...prevUsers, newUser])`), `RegisterPage` module rows |
+| Controlled inputs, `onChange`, `onSubmit` + `preventDefault()` | `RegisterPage`, `LoginPage`, `ProfilePage` (bio), `BrowsePage` filters |
+| Lists with `map()` and `key` | tutor cards, module tags, dropdown options, reviews |
+| `filter()` / `reduce()` | Find a Tutor filters, tutor counts, `averageRating()` |
+| Conditional rendering (`if`, ternary, `&&`) | page switch in `App.js`, error messages, empty states, status notices |
+| Lifting state up + functions passed as props | `users` lives in `App`; pages call `onRegister`, `onLogin`, `onUpdateUser`, `onSetTutorStatus` |
+| Derived state (no extra `useState`) | `currentUser`, nav list, `tutorProfiles`, Find a Tutor results, error count |
+| Fragments `<> </>` | `ProfilePage` right-hand card |
+
 ### Files
 | File | Role |
 |---|---|
-| `src/App.js` (Part 1 sections) | Shared `users` and `currentUserId` state, nav list based on who is logged in, `login`, `logout`, `registerUser`, `updateUser`, `setTutorStatus`, `openProfile`, Staff Panel and Tutor Dashboard guards, and `tutorProfiles` built from the tutor users |
+| `src/App.js` (Part 1 sections) | Shared `users` and `currentUserId` state, nav list based on who is logged in, `login`, `logout`, `registerUser`, `updateUser`, `setTutorStatus`, `openProfile`, feedback messages (`showToast` / `closeToast`), Staff Panel and Tutor Dashboard guards, and `tutorProfiles` built from the tutor users |
 | `src/pages/LoginPage.js` | Log in form |
 | `src/components/Header.js` | Nav links, logged-in name and Log out button |
+| `src/components/Toast.js` | Feedback message with a × button |
 | `src/data/mockData.js` (User table) | Mock users (`initialUsers`), shared with the team |
 | `src/data/seedData.js` | Grades, diplomas, avatar colours, and helpers (`averageRating`, `meetsMinGrade`, `moduleLabel`) |
 | `src/pages/RegisterPage.js` | Registration form and validation |
@@ -381,6 +398,7 @@ App  (state: users, currentUserId, viewedUserId, page)
 | `src/components/StaffTutorsTab.js` | Tutor approval tab, shown inside the team's Staff Panel (`AdminPage.js`) |
 | `src/pages/TutorDashboardPage.js` (status notice) | Pending / Rejected notice for the logged-in tutor |
 | `src/components/Stars.js` | Reusable star rating |
+| `docs/member1-lesson-compliance.md` | What was changed so Part 1 only uses patterns taught in C304 |
 
 ### Mock data and planned backend entities
 Users live in `initialUsers` in `src/data/mockData.js` and reset on refresh (no backend in CA1). Tutor profiles (`tutorProfiles` in `App.js`) are built from the tutor users, so a tutor's status is stored in one place only.
@@ -430,11 +448,16 @@ In CA1 the login and staff check happen in the browser only. In CA2 the server w
 
 ### Individual contribution (Member 1)
 - **Created:** Register page, Log in page (with Log out and a staff-only Staff Panel), Find a Tutor page, Profile page, Staff Panel Tutors tab (`StaffTutorsTab`, inside the team's `AdminPage`), Pending/Rejected notice in the Tutor Dashboard, `Stars` component, user mock data and `seedData.js`, and the Part 1 state and handlers in `App.js`.
-- **Code explanation (video):** _to record. Suggested topic: the Register form validation (`validate()` in `RegisterPage.js`) or the approval flow (`setTutorStatus` in `App.js` + `StaffTutorsTab`)._
-- **Improvement after feedback/testing:** _to fill in. Example: errors only appear after the first submit, then update live, so users aren't shown red before they've typed._
-- **Commit / file reference:** _add commit links once pushed to GitHub._
-
-
+- **Code explanation (video):** the approval flow: a tutor registers (`registerUser` in `App.js` sets `status: "Pending"`), staff approve or reject in `StaffTutorsTab`, which calls `onSetTutorStatus`, and `setTutorStatus` in `App.js` updates the `users` state with `map()` so Find a Tutor, the Profile notice and the Tutor Dashboard all update at once.
+- **Improvements after feedback/testing:**
+  1. **Only use what C304 teaches.** On review, Part 1 used a few things not covered in the lessons (`useEffect` and `setTimeout` in the toast, `?.` and `??`, regular expressions, `new Set`, one big form object in state). I rewrote them with taught patterns: one `useState` per input (like L11's `description` and `quantity`), `filter` / `map` instead of `find` / `some`, `if / else` instead of `?.`, and setter callbacks (`prev => ...`) from L09. This makes every line something I can explain from the lessons. Full list: [docs/member1-lesson-compliance.md](docs/member1-lesson-compliance.md).
+  2. **Feedback messages no longer vanish on a timer.** The old toast hid itself after 3.5 seconds, so a slow reader could miss "Application sent". It now stays until the user clicks × or changes page.
+  3. **Errors only appear after the first submit**, then update live as the user types, so users are not shown red before they have typed anything.
+  4. **Comments in every Part 1 file** explain each section, so teammates (and CA2 backend work) can follow the code.
+- **Commit / file reference:**
+  - [`00d5a44`](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/00d5a44) Add Part 1 (Register, Log in, Find a Tutor, Profile, Tutors tab)
+  - [`76d6f19`](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/76d6f19) Merge Part 1 into the Tutor Dashboard and Staff Panel
+  - [`41478ee`](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/41478ee) Align Part 1 code with C304 lessons and add comments
 ---
 
 ## Part 2: Booking, reminders & chat (Member 2: Lin Htut Win, 25038212)
@@ -556,7 +579,7 @@ App  (state: sessions, reviews, assessments, slots)
 
 ### Individual contribution (Member 3)
 - **Created:** My Sessions page, Calendar page, `SessionCard`, `ReviewForm`, `StarInput`, `CalendarGrid`, `DayAgenda`, the Home page numbers, `handleCancelSession` and `handleAddReview` in `App.js`, the Review table and extra test sessions.
-- **Code explanation (video):** _link_ (topic: `ReviewForm`: controlled inputs, validation and passing the review up to `App`)
+- **Code explanation (video):** [Watch my video](https://myrp-my.sharepoint.com/:v:/g/personal/25038301_myrp_edu_sg/IQCiAxs5E5dTSq86vjXionwAAWMvmqtIovahjBK0v0-RJO8?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=DwnJk8). I explain **`ReviewForm`** (with `StarInput`): controlled inputs, validation on submit, and how the review is passed up through `MySessionsPage` to `App.js`, where it is added with spread so the "Rate" button turns into "Your review".
 - **Improvement after feedback/testing:** when the four branches were tested together before merging, my test slots turned out to use the same ids (`s8`–`s10`) as Member 2's new slots. A session would then show another tutor's date and time, and React would warn about duplicate keys. My slots were renamed (now `s14`–`s16`) and my sessions point to the new ids, so every session finds the right slot.
 - **Commit / file reference:**
   | Feature | Commit | Files |
@@ -577,19 +600,34 @@ App  (state: sessions, reviews, assessments, slots)
 
 ## Part 4: Tutor Dashboard & Staff Panel (Member 4: Hpone Depar, 25037384)
 
-Full notes (features, component tree, data entities, every endpoint, contribution evidence): **[docs/member4-tutor-dashboard-staff-panel.md](docs/member4-tutor-dashboard-staff-panel.md)**
+I wrote more detailed notes in **[docs/member4-tutor-dashboard-staff-panel.md](docs/member4-tutor-dashboard-staff-panel.md)**.
 
-### What it covers
-The tools for the people who run tutoring. Peer tutors manage their free times and move sessions through Accepted, Completed or No-show. RP staff add, edit and remove CA dates and modules (next to Member 1's Tutors tab).
+### What I worked on
+My part is for the people who **run** the tutoring instead of the students. I built two pages:
 
-### Features
-| Page / component | Features |
+- **Tutor Dashboard:** where a peer tutor adds the times they are free, replies to students' requests, and marks sessions as done.
+- **Staff Panel:** where RP staff manage CA dates and modules. Member 1's Tutors tab (approving tutors) is also inside my Staff Panel.
+
+I think my part is important because students can't book anything until a tutor adds a free time first. So the booking, calendar and home page all depend on the data from my pages.
+
+### What users can do on my pages
+| Page / component | What I made it do |
 |---|---|
-| Tutor Dashboard (`TutorDashboardPage`) | "Logged in as" line. Tabs with counts: My free times, Student's request, Confirmed sessions. Session cards show the date, time, student, tutor, module and notes. **✅ Accept** a request; then **✅ Done** or **Student didn't come**. Finished sessions' times leave My free times. |
-| Free times (`SlotForm`) | Add (required fields, not in the past, end after start), edit (form fills in, "💾 Save changes" / Cancel), remove (a booked time's session becomes Cancelled). Booked times show who booked them. |
-| Staff Panel (`AdminPage`) | Tabs: Tutors (Member 1), CA dates, Modules. |
-| CA dates (`CaDateManager`) | Add, edit, remove. Module, title and date required; no duplicate title for the same module. |
-| Modules (`ModuleManager`) | Add (4-character unique code + name), edit the name (code locked), remove. |
+| Tutor Dashboard (`TutorDashboardPage`) | It shows who is logged in, and has three tabs with a count on each one: **My free times**, **Student's request** and **Confirmed sessions**. Each session card shows the date, time, student, tutor, module and the student's note, so the tutor knows exactly who they are meeting. The tutor can **Accept** a request, and after the session click **Done** or **Student didn't come**. Once a session is finished, its time is removed from My free times. |
+| My free times (`SlotForm`) | The tutor can **add** a free time (all boxes needed, no past dates, end time after start time), **edit** it (the form fills in and the button changes to " Save changes", with a Cancel button) and **remove** it. If a student already booked that time, I change their session to Cancelled so they aren't left with a session that has no time. Booked times also show which student booked them. |
+| Staff Panel (`AdminPage`) | Three tabs: Tutors (Member 1), CA dates and Modules. |
+| CA dates (`CaDateManager`) | Staff can add, edit and remove CA dates. Module, title and date are required, and the same title can't be used twice for one module. The dates I add here show up on Member 3's Calendar and on the Home page. |
+| Modules (`ModuleManager`) | Staff can add a module (a unique 4-character code like C304, plus a name), edit its name and remove it. I locked the code box while editing, because CA dates use the code. |
+
+### How I built it (CA1 concepts)
+I tried to only use what we learned in Lessons 1–14:
+- **Components:** I split each form and list into its own component (`SlotForm`, `CaDateManager`, `ModuleManager`), so my pages just put them together. I reused `Tabs` on both pages, and `TutorSessionCard` for every session.
+- **Props:** my pages get the data and the functions from `App.js` as props. On the dashboard I also pass the Accept / Done buttons into `TutorSessionCard` using `children`.
+- **State:** each form has a `useState` for every input, plus `error` and `editingId`. I lifted the shared lists (`slots`, `sessions`, `modules`, `assessments`) up to `App.js`, because other members' pages need them too.
+- **Forms and validation:** I used controlled inputs, `event.preventDefault()`, an if / else-if chain to check the input, and an error message under the form.
+- **Lists:** every list uses `.map()` with a unique `key`.
+- **CRUD without changing state directly:** I used spread to add (`[...slots, newSlot]`), `.map()` to edit and `.filter()` to remove, so every change makes a new array.
+- **Conditional rendering:** I used a ternary for the tab content and the "Save changes" / "Add" button text, and `&&` for the Cancel button, the error message, notes and empty messages.
 
 ### Component tree (Part 4)
 ```
@@ -606,9 +644,10 @@ App  (state: users, modules, assessments, slots, sessions)
 ```
 
 ### Planned API endpoints (CA2)
+I wrote the endpoint each handler will call as a comment above it in `App.js`, so it will be easier to connect the backend in CA2.
+
 | Method | Path | Purpose | Request body | Response |
 |---|---|---|---|---|
-
 | PATCH | `/api/sessions/:id/status` | Accept / complete / no-show | `{ status }` | `200` + session; `400` invalid change |
 | GET | `/api/tutors/:id/slots` | A tutor's free times | none | `200` + array of slots |
 | POST | `/api/slots` | Add a free time | `{ date, startTime, endTime }` | `201` + slot; `400` past date / end before start |
@@ -620,10 +659,23 @@ App  (state: users, modules, assessments, slots, sessions)
 | PUT / DELETE | `/api/assessments/:id` | Edit / remove a CA date | `{ moduleCode, title, date }` | `200` assessment · `204` |
 
 ### Individual contribution (Member 4)
-- **Created:** Tutor Dashboard page, Staff Panel page, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs`, `TutorSessionCard`, the Member 4 handlers in `App.js`, and the Module, Assessment and Slot tables.
-- **Code explanation (video):** _link_ (topic: CRUD logic for free times, CA dates and modules)
-- **Improvement after feedback/testing:** removing a row while editing it left the form stuck in "Save changes" mode, so `handleDelete` now leaves edit mode first. Finished sessions' times now leave My free times.
-- **Commit / file reference:** _commit hash(es)_
+- **What I created:** the Tutor Dashboard page, the Staff Panel page, `SlotForm`, `CaDateManager`, `ModuleManager`, `Tabs` and `TutorSessionCard`, my handlers in `App.js`, and the Module, Assessment and Slot tables in `mockData.js`. I'm also the repo owner, so I merged everyone's branches into `main` and fixed the problems that came up when we put all the parts together.
+- **Code explanation (video):** [Watch my video](https://myrp-my.sharepoint.com/:v:/g/personal/25037384_myrp_edu_sg/IQCA_6EL_BOMSYgZXNLH_FySAQTCEZxyPNyuqpwsOu2d4WY?e=QLd5FN). I explain **`SlotForm`** and how it covers all four CRUD actions for a tutor's free times, and how the data is lifted up to `App.js` and changed with spread, `map` and `filter`.
+- **Improvements after testing:**
+  1. While testing, I found that if I removed a time I was editing, the form stayed stuck in "Save changes" mode for a time that didn't exist anymore. I fixed it in `handleDelete`, so it resets the form first.
+  2. Finished sessions (Done or No-show) still showed their time under My free times, which was confusing for the tutor. I filtered them out so only times that still matter are shown.
+  3. After merging everyone's parts, I noticed a review written in My Sessions didn't change the tutor's stars on Find a Tutor, because the reviews were saved in two different places. I connected them in `handleAddReview`.
+- **Commit / file reference:**
+
+  | Feature | Commit | Files |
+  |---|---|---|
+  | Reusable tabs | [f814052](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/f814052) | `Tabs.js` |
+  | Staff Panel with CA dates and Modules | [0fcc2e7](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/0fcc2e7) | `AdminPage.js`, `CaDateManager.js`, `ModuleManager.js` |
+  | Tutor Dashboard, free times and session actions | [1e9eed0](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/1e9eed0) | `TutorDashboardPage.js`, `SlotForm.js`, `TutorSessionCard.js` |
+  | Simplified to lesson-level code | [54d65d4](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/54d65d4) | all my files |
+  | Clean-up (`e` → `event`, removed leftover files) | [cb85477](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/cb85477) | all my files |
+  | Edit for slots, CA dates and modules; more info on session cards | [8cfb7a5](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/8cfb7a5) | `SlotForm.js`, `CaDateManager.js`, `ModuleManager.js`, `TutorSessionCard.js`, `TutorDashboardPage.js` |
+  | Merge fixes, reviews connected, team README | [e36b858](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/e36b858) | `App.js`, `mockData.js`, `index.css`, `README.md` |
 
 ---
 
@@ -633,5 +685,5 @@ The team used an AI assistant (Claude) to help draft parts of the code and this 
 
 - **Part 1:** code and documentation drafted with AI help; reviewed and tested by Member 1.
 - **Part 2:** Used claude to draft documentations of CA specs to know more better in understanding writing the code, also Used claude to test any errors and bugs found in my code
-- **Part 3:** _Member 3 to describe_
-- **Part 4:** components and documentation drafted with AI help, based on the team's prototype design; reviewed and tested by Member 4.
+- **Part 3:** code drafted step by step with AI help (Claude Code), kept to the C304 lesson scope. Each step was reviewed, tested in the browser, explained to me line by line, and committed by Member 3. AI also helped with integration checks and the README section.
+- **Part 4:** I used Claude to help draft my components and documentation from our team's prototype design,and to help merge everyone's branches and find bugs. I reviewed and tested my code, I used chatGPT to explain some logic to me that i had difficulty to understand step by step so that I can explain and change every part of it.
