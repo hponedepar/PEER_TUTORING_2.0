@@ -619,6 +619,6 @@ App  (state: users, modules, assessments, slots, sessions)
 The team used an AI assistant (Claude) to help draft parts of the code and this documentation. Each member reviewed and tested their own part and can explain and change every line of it.
 
 - **Part 1:** code and documentation drafted with AI help; reviewed and tested by Member 1.
-- **Part 2:** _ Used claude to draft documentations of CA specs to know more better in understanding writing the code, also Used claude to test any errors and bugs found in my code
+- **Part 2:** Used claude to draft documentations of CA specs to know more better in understanding writing the code, also Used claude to test any errors and bugs found in my code
 - **Part 3:** _Member 3 to describe_
 - **Part 4:** components and documentation drafted with AI help, based on the team's prototype design; reviewed and tested by Member 4.
