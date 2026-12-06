@@ -1,11 +1,23 @@
+// =============================================================================
+// App.js – the root (top) component of PeerTutor RP
+// -----------------------------------------------------------------------------
+// App is the "closest common parent" of every page (Lesson 12: lifting state up).
+// All the data that more than one page needs (users, modules, slots, sessions...)
+// is stored here with useState, then passed DOWN to the pages through props.
+// When a page needs to CHANGE that data, App passes it a function as a prop
+// (child-to-parent communication, Lesson 12) and the page calls that function.
+// =============================================================================
+
+// useState is the State Hook (Lesson 8). It gives a component its own memory.
 import { useState } from "react";
 
+// Shared layout components (each lives in its own file – Lesson 13).
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Toast from "./components/Toast";
-
 import EmptyState from "./components/EmptyState";
 
+// One component per page/view.
 import HomePage from "./pages/HomePage";
 import TutorDashboardPage from "./pages/TutorDashboardPage";
 import AdminPage from "./pages/AdminPage";
@@ -15,6 +27,7 @@ import LoginPage from "./pages/LoginPage";
 import BrowsePage from "./pages/BrowsePage";
 import ProfilePage from "./pages/ProfilePage";
 
+// Mock data (no backend in CA1). Each array is shaped like a future database table.
 import {
   TODAY,
   initialUsers,
@@ -25,11 +38,17 @@ import {
 } from "./data/mockData";
 import { AVATAR_COLOURS } from "./data/seedData";
 
-// Starter shell. Add your page to `pages` below and it appears in the nav.
-// Keep shared data in App state and pass it down to pages through props.
-
 function App() {
+  // ---------------------------------------------------------------------------
+  // 1. STATE
+  // ---------------------------------------------------------------------------
+
+  // Which page is showing: "home" | "browse" | "register" | "login" | "profile" | "dashboard" | "admin".
+  // We switch pages with state + conditional rendering (React Router is optional for CA1).
   const [page, setPage] = useState("home");
+
+  // The pop-up feedback message. null = no message showing.
+  // Shape when showing: { message: "Profile updated.", type: "success" }
   const [toast, setToast] = useState(null);
 
   // ----- Shared data (lifted up to App so every page sees the same data) -----
@@ -43,9 +62,23 @@ function App() {
   const [currentUserId, setCurrentUserId] = useState(null); // null = logged out
   const [viewedUserId, setViewedUserId] = useState(null); // whose profile is open (null = my own)
 
-  const currentUser = users.find((u) => u.id === currentUserId); // undefined when logged out
-  const isStaff = currentUser?.role === "staff";
-  const isTutor = currentUser?.role === "tutor";
+  // ---------------------------------------------------------------------------
+  // 2. DERIVED VALUES (Lesson 13: derived state)
+  // These are worked out from the state above every time App re-renders,
+  // so they are normal variables, NOT extra useState.
+  // ---------------------------------------------------------------------------
+
+  // The logged-in user object. filter() returns an array, and [0] takes the first
+  // item. If nobody matches, [0] gives undefined, which means "logged out".
+  const currentUser = users.filter((u) => u.id === currentUserId)[0];
+
+  // true/false flags for the current user's role.
+  let isStaff = false;
+  let isTutor = false;
+  if (currentUser) {
+    isStaff = currentUser.role === "staff";
+    isTutor = currentUser.role === "tutor";
+  }
 
   // Tutor profiles are built from the tutor users, so there is only one place that
   // stores a tutor's status. When staff approve/reject a tutor (Part 1), the Tutor
@@ -59,81 +92,127 @@ function App() {
       statusNote: u.rejectReason || "",
       modulesTaught: u.modules.map((m) => ({ moduleCode: m.code, grade: m.grade })),
     }));
-  const myTutorProfile = isTutor ? tutorProfiles.find((p) => p.userId === currentUserId) : undefined;
+
+  // The logged-in tutor's own profile (only needed when a tutor is logged in).
+  let myTutorProfile;
+  if (isTutor) {
+    myTutorProfile = tutorProfiles.filter((p) => p.userId === currentUserId)[0];
+  }
 
   // Numbers shown as red badges in the nav bar.
   const requestCount = sessions.filter((s) => s.tutorId === currentUserId && s.status === "Requested").length;
   const pendingTutorCount = tutorProfiles.filter((p) => p.status === "Pending").length;
 
-  // The nav changes with who is logged in:
+  // The nav links change with who is logged in (conditional rendering with if statements):
   // logged out → Register + Log in · logged in → My Profile · tutor → Tutor Dashboard · staff → Staff Panel
+  // `pages` is a normal local array (not state), so adding to it with push() is fine.
   const pages = [
     { id: "home", label: "Home" },
     { id: "browse", label: "Find a Tutor" },
-    currentUser && { id: "profile", label: "My Profile" },
-    isTutor && { id: "dashboard", label: "Tutor Dashboard", badge: requestCount },
-    isStaff && { id: "admin", label: "Staff Panel", badge: pendingTutorCount },
-    !currentUser && { id: "register", label: "Register" },
-    !currentUser && { id: "login", label: "Log in" },
-  ].filter(Boolean); // drop the `false` / `undefined` entries
-
-  function navigate(newPage) {
-    if (newPage === "profile") setViewedUserId(null);
-    setPage(newPage);
-    window.scrollTo(0, 0);
+  ];
+  if (currentUser) {
+    pages.push({ id: "profile", label: "My Profile" });
+  }
+  if (isTutor) {
+    pages.push({ id: "dashboard", label: "Tutor Dashboard", badge: requestCount });
+  }
+  if (isStaff) {
+    pages.push({ id: "admin", label: "Staff Panel", badge: pendingTutorCount });
+  }
+  if (!currentUser) {
+    pages.push({ id: "register", label: "Register" });
+    pages.push({ id: "login", label: "Log in" });
   }
 
-  // type: "success" | "info" | "error"
+  // ---------------------------------------------------------------------------
+  // 3. EVENT HANDLERS (passed down to pages as props)
+  // ---------------------------------------------------------------------------
+
+  // Go to another page. Opening "My Profile" from the nav always shows your OWN profile.
+  // The old feedback message is cleared when the page changes.
+  function navigate(newPage) {
+    if (newPage === "profile") {
+      setViewedUserId(null);
+    }
+    setToast(null);
+    setPage(newPage);
+  }
+
+  // Show a feedback message. type: "success" | "info" | "error"
+  // (default parameter value, like default props in Lesson 6)
   function showToast(message, type = "success") {
-    setToast({ message, type, id: Date.now() });
+    setToast({ message: message, type: type });
+  }
+
+  // Hide the feedback message (called by the × button on the Toast).
+  function closeToast() {
+    setToast(null);
   }
 
   // =========================================================================
   // Part 1 (Member 1) – registration, login, profiles & tutor approval
   // =========================================================================
 
+  // Called by RegisterPage with the details from the form.
   function registerUser(form) {
+    // Build the new user object: copy the form fields with spread (...form),
+    // then add the extra fields the app needs.
     const newUser = {
       ...form,
-      id: `u${Date.now()}`,
-      status: form.role === "tutor" ? "Pending" : "Approved",
-      color: AVATAR_COLOURS[users.length % AVATAR_COLOURS.length],
-      joined: new Date().toISOString().slice(0, 10),
+      id: `u${Date.now()}`, // current time stamp as a unique id (Lesson 12, Activity 8c)
+      status: form.role === "tutor" ? "Pending" : "Approved", // tutors wait for staff approval
+      color: AVATAR_COLOURS[users.length % AVATAR_COLOURS.length], // pick avatar colours in turn
+      joined: TODAY,
       reviews: [],
     };
-    setUsers([...users, newUser]);
-    setCurrentUserId(newUser.id);
-    showToast(form.role === "tutor" ? "Application sent! Staff will review it soon." : `Welcome, ${form.name}!`);
+    // Never push into state. Make a NEW array with spread (Lesson 9).
+    // The callback form (prevUsers => ...) always uses the latest state.
+    setUsers((prevUsers) => [...prevUsers, newUser]);
+    setCurrentUserId(newUser.id); // log the new user in straight away
     navigate("profile");
+    // showToast comes after navigate, because navigate clears old messages.
+    if (form.role === "tutor") {
+      showToast("Application sent! Staff will review it soon.");
+    } else {
+      showToast(`Welcome, ${form.name}!`);
+    }
   }
 
+  // Called by LoginPage after the student ID/email and password are checked.
   function login(user) {
     setCurrentUserId(user.id);
-    showToast(`Welcome back, ${user.name}!`);
+    // Staff land on the Staff Panel; everyone else lands on their profile.
     navigate(user.role === "staff" ? "admin" : "profile");
+    showToast(`Welcome back, ${user.name}!`);
   }
 
+  // Called by the Log out button in the Header.
   function logout() {
     setCurrentUserId(null);
-    showToast("You have logged out.", "info");
     navigate("home");
+    showToast("You have logged out.", "info");
   }
 
+  // Change some fields of ONE user and keep everyone else the same.
+  // map() returns a new array (Lesson 13: updating an item with map).
+  // { ...u, ...changes } copies the user, then overwrites the changed fields.
   function updateUser(id, changes) {
-    setUsers(users.map((u) => (u.id === id ? { ...u, ...changes } : u)));
+    setUsers((prevUsers) => prevUsers.map((u) => (u.id === id ? { ...u, ...changes } : u)));
   }
 
-  // status: "Approved" | "Rejected" | "Pending"
+  // Staff approve / reject / revoke a tutor. status: "Approved" | "Rejected" | "Pending"
+  // reason has a default value of "" because only rejections need a reason.
   function setTutorStatus(id, status, reason = "") {
-    updateUser(id, { status, rejectReason: status === "Rejected" ? reason : "" });
-    const tutor = users.find((u) => u.id === id);
+    updateUser(id, { status: status, rejectReason: status === "Rejected" ? reason : "" });
+    const tutor = users.filter((u) => u.id === id)[0];
     showToast(`${tutor.name} is now ${status.toLowerCase()}.`, status === "Rejected" ? "info" : "success");
   }
 
+  // Open someone else's profile (from Find a Tutor or the Staff Panel).
   function openProfile(id) {
     setViewedUserId(id);
+    setToast(null);
     setPage("profile");
-    window.scrollTo(0, 0);
   }
 
   // =========================================================================
@@ -154,7 +233,7 @@ function App() {
 
   // PATCH /api/sessions/:id/status  { status: "Cancelled", cancelReason }
   function handleDeclineSession(sessionId, reason) {
-    const session = sessions.find((s) => s.id === sessionId);
+    const session = sessions.filter((s) => s.id === sessionId)[0];
     const cancelReason = reason ? `Declined by tutor: ${reason}` : "Declined by tutor";
     changeSession(sessionId, { status: "Cancelled", cancelReason: cancelReason });
     // Free the slot again so another student can book it.
@@ -221,7 +300,24 @@ function App() {
     showToast("CA date removed.", "info");
   }
 
-  // ----- Page switching (React Router will replace this in CA2) -----
+  // ---------------------------------------------------------------------------
+  // 4. CHOOSE WHICH PAGE TO SHOW
+  // JSX cannot hold an if statement, so we use if / else OUTSIDE the JSX and
+  // save the chosen page in a variable (Lesson 4: JSX conditionals).
+  // ---------------------------------------------------------------------------
+
+  // Whose profile to show: the one that was clicked, or my own if none was clicked.
+  let profileUserId = viewedUserId;
+  if (profileUserId === null) {
+    profileUserId = currentUserId;
+  }
+
+  // The "Log in" button on the locked pages only shows when nobody is logged in.
+  let lockedActionLabel;
+  if (!currentUser) {
+    lockedActionLabel = "Log in";
+  }
+
   let content;
   if (page === "register") {
     content = <RegisterPage users={users} modules={modules} onRegister={registerUser} onNavigate={navigate} />;
@@ -234,7 +330,7 @@ function App() {
       <ProfilePage
         users={users}
         modules={modules}
-        userId={viewedUserId ?? currentUserId}
+        userId={profileUserId}
         currentUserId={currentUserId}
         onUpdateUser={updateUser}
         onNavigate={navigate}
@@ -248,7 +344,7 @@ function App() {
         icon="🔒"
         title="Tutors only"
         message="Log in with a tutor account to see your dashboard."
-        actionLabel={currentUser ? undefined : "Log in"}
+        actionLabel={lockedActionLabel}
         onAction={() => navigate("login")}
       />
     );
@@ -278,7 +374,7 @@ function App() {
         icon="🔒"
         title="Staff only"
         message="Log in with a staff account to open the Staff Panel."
-        actionLabel={currentUser ? undefined : "Log in"}
+        actionLabel={lockedActionLabel}
         onAction={() => navigate("login")}
       />
     );
@@ -304,14 +400,20 @@ function App() {
     content = <HomePage onNavigate={navigate} />;
   }
 
+  // ---------------------------------------------------------------------------
+  // 5. WHAT APP RENDERS
+  // Header on top, the chosen page in the middle, Footer at the bottom.
+  // The Toast only renders when there is a message (&& operator, Lesson 4).
+  // ---------------------------------------------------------------------------
   return (
     <div className="app">
       <Header pages={pages} page={page} onNavigate={navigate} currentUser={currentUser} onLogout={logout} />
       <main className="container">{content}</main>
       <Footer />
-      {toast && <Toast key={toast.id} message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.message} type={toast.type} onClose={closeToast} />}
     </div>
   );
 }
 
+// export default lets index.js import this component (Lesson 13).
 export default App;

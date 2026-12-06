@@ -1,107 +1,247 @@
+// =============================================================================
+// RegisterPage.js – create an account as a Student or a Tutor (Part 1, Member 1)
+// -----------------------------------------------------------------------------
+// - Every input is a controlled input: its value comes from state and its
+//   onChange updates that state (Lesson 10).
+// - Tutors also pick the modules they want to teach and the grade they got.
+//   Tutor accounts start as "Pending" until staff approve them.
+// - Errors only show after the first submit, then update live while the user fixes them.
+// Props:
+//   users      = all users (to check the student ID / email are not taken)
+//   modules    = the module list (for the module dropdowns)
+//   onRegister = function from App, called with the new user's details
+//   onNavigate = function from App to switch page (for the Cancel button)
+// =============================================================================
 import { useState } from "react";
 import { DIPLOMAS, GRADES, MIN_TUTOR_GRADE, meetsMinGrade } from "../data/seedData";
 
+// ----- Fixed values used by the checks below (they never change, so they are not state) -----
 const BIO_MAX = 300;
 const BIO_MIN = 20;
+const SCHOOL_EMAIL_ENDING = "@myrp.edu.sg";
+const DIGITS = "0123456789";
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+const NAME_SYMBOLS = " .'-"; // besides letters, a name may contain spaces, dots, apostrophes and dashes
 
-const emptyForm = {
-  role: "student",
-  name: "",
-  studentId: "",
-  email: "",
-  password: "",
-  diploma: "",
-  year: "",
-  modules: [{ code: "", grade: "" }],
-  bio: "",
-  agree: false,
-};
+// The two account types shown as big radio-button cards.
+const ROLES = [
+  { id: "student", icon: "🎒", title: "Student", text: "Find a senior and book help before your CA." },
+  { id: "tutor", icon: "🧑‍🏫", title: "Tutor", text: "Teach modules you aced. Staff approve you first." },
+];
 
-// Check every field and return { fieldName: "message" } for the ones that fail.
+// Every field that can have an error. Used to count the errors.
+const ERROR_FIELDS = ["name", "studentId", "email", "password", "diploma", "year", "modules", "bio", "agree"];
+
+// Keep only the digits of some text, e.g. "24a01-2345" -> "24012345".
+// Used so the Student ID box only accepts numbers (like Lesson 8, Activity 3).
+function onlyDigits(text) {
+  return text
+    .split("") // "24a" -> ["2", "4", "a"]
+    .filter((ch) => DIGITS.includes(ch)) // -> ["2", "4"]
+    .join(""); // -> "24"
+}
+
+// true if the name only uses letters and the allowed symbols, and starts with a letter.
+function isValidName(name) {
+  const lower = name.toLowerCase();
+  const badCharacters = lower.split("").filter((ch) => !LETTERS.includes(ch) && !NAME_SYMBOLS.includes(ch));
+  return LETTERS.includes(lower[0]) && badCharacters.length === 0;
+}
+
+// true if the email looks like "something@myrp.edu.sg" (no spaces, only one @).
+function isSchoolEmail(email) {
+  return (
+    email.endsWith(SCHOOL_EMAIL_ENDING) &&
+    email.length > SCHOOL_EMAIL_ENDING.length &&
+    !email.includes(" ") &&
+    email.split("@").length === 2
+  );
+}
+
+// -----------------------------------------------------------------------------
+// validate(form, users)
+// Check every field and return an object like { name: "Enter your full name." }
+// with one message for each field that fails. An empty object {} means no errors.
+// -----------------------------------------------------------------------------
 function validate(form, users) {
   const errors = {};
   const name = form.name.trim();
   const email = form.email.trim().toLowerCase();
 
-  if (!name) errors.name = "Enter your full name.";
-  else if (!/^[A-Za-z][A-Za-z .'-]{1,49}$/.test(name)) errors.name = "Use 2 to 50 letters (spaces, . ' - allowed).";
-
-  if (!/^\d{8}$/.test(form.studentId)) errors.studentId = "Student ID is 8 digits, e.g. 24012345.";
-  else if (users.some((u) => u.studentId === form.studentId)) errors.studentId = "This student ID is already registered.";
-
-  if (!email) errors.email = "Enter your school email.";
-  else if (!/^[^\s@]+@myrp\.edu\.sg$/.test(email)) errors.email = "Use your RP email ending in @myrp.edu.sg.";
-  else if (users.some((u) => u.email.toLowerCase() === email)) errors.email = "This email is already registered.";
-
-  if (form.password.length < 8) errors.password = "Password needs at least 8 characters.";
-
-  if (!form.diploma) errors.diploma = "Choose your diploma.";
-  if (!form.year) errors.year = "Choose your year of study.";
-
-  if (form.role === "tutor") {
-    const rows = form.modules;
-    const codes = rows.map((r) => r.code).filter(Boolean);
-    if (rows.some((r) => !r.code || !r.grade)) errors.modules = "Pick a module and the grade you got for every row.";
-    else if (new Set(codes).size !== codes.length) errors.modules = "Each module can only be listed once.";
-    else if (rows.some((r) => !meetsMinGrade(r.grade))) errors.modules = `You need at least ${MIN_TUTOR_GRADE} in a module to tutor it.`;
-
-    const bio = form.bio.trim();
-    if (bio.length < BIO_MIN) errors.bio = `Tell juniors about yourself in at least ${BIO_MIN} characters.`;
-    else if (bio.length > BIO_MAX) errors.bio = `Keep it under ${BIO_MAX} characters.`;
+  // Full name: 2 to 50 characters, letters and a few symbols only.
+  if (!name) {
+    errors.name = "Enter your full name.";
+  } else if (name.length < 2 || name.length > 50 || !isValidName(name)) {
+    errors.name = "Use 2 to 50 letters (spaces, . ' - allowed).";
   }
 
-  if (!form.agree) errors.agree = "You need to agree to the code of conduct.";
+  // Student ID: exactly 8 digits, and not already used by someone else.
+  if (form.studentId.length !== 8) {
+    errors.studentId = "Student ID is 8 digits, e.g. 24012345.";
+  } else if (users.filter((u) => u.studentId === form.studentId).length > 0) {
+    errors.studentId = "This student ID is already registered.";
+  }
+
+  // Email: must be an RP student email, and not already used.
+  if (!email) {
+    errors.email = "Enter your school email.";
+  } else if (!isSchoolEmail(email)) {
+    errors.email = "Use your RP email ending in @myrp.edu.sg.";
+  } else if (users.filter((u) => u.email.toLowerCase() === email).length > 0) {
+    errors.email = "This email is already registered.";
+  }
+
+  // Password: at least 8 characters.
+  if (form.password.length < 8) {
+    errors.password = "Password needs at least 8 characters.";
+  }
+
+  // Dropdowns must have something picked.
+  if (!form.diploma) {
+    errors.diploma = "Choose your diploma.";
+  }
+  if (!form.year) {
+    errors.year = "Choose your year of study.";
+  }
+
+  // Extra checks for tutors only.
+  if (form.role === "tutor") {
+    const rows = form.moduleRows;
+    const codes = rows.map((r) => r.code);
+    // A row is incomplete if its module or grade is still empty.
+    const incompleteRows = rows.filter((r) => !r.code || !r.grade);
+    // A code is a repeat if it was already seen earlier in the list.
+    const repeatedCodes = codes.filter((code, i) => codes.indexOf(code) !== i);
+    // Grades lower than the minimum grade.
+    const lowGrades = rows.filter((r) => !meetsMinGrade(r.grade));
+
+    if (incompleteRows.length > 0) {
+      errors.modules = "Pick a module and the grade you got for every row.";
+    } else if (repeatedCodes.length > 0) {
+      errors.modules = "Each module can only be listed once.";
+    } else if (lowGrades.length > 0) {
+      errors.modules = `You need at least ${MIN_TUTOR_GRADE} in a module to tutor it.`;
+    }
+
+    const bio = form.bio.trim();
+    if (bio.length < BIO_MIN) {
+      errors.bio = `Tell juniors about yourself in at least ${BIO_MIN} characters.`;
+    } else if (bio.length > BIO_MAX) {
+      errors.bio = `Keep it under ${BIO_MAX} characters.`;
+    }
+  }
+
+  // The code of conduct checkbox must be ticked.
+  if (!form.agree) {
+    errors.agree = "You need to agree to the code of conduct.";
+  }
+
   return errors;
 }
 
+// How many fields in an errors object have a message.
+function countErrors(errors) {
+  return ERROR_FIELDS.filter((field) => errors[field]).length;
+}
+
 function RegisterPage({ users, modules, onRegister, onNavigate }) {
-  const [form, setForm] = useState(emptyForm);
-  const [submitted, setSubmitted] = useState(false);
+  // ---------------------------------------------------------------------------
+  // STATE: one simple piece of state per input (Lesson 9: keep state simple,
+  // specific and separated).
+  // ---------------------------------------------------------------------------
+  const [role, setRole] = useState("student"); // "student" | "tutor"
+  const [name, setName] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [diploma, setDiploma] = useState("");
+  const [year, setYear] = useState("");
+  // Tutor only: an array of objects, one per module row, e.g. [{ code: "C304", grade: "A" }]
+  const [moduleRows, setModuleRows] = useState([{ code: "", grade: "" }]);
+  const [bio, setBio] = useState(""); // tutor only
+  const [agree, setAgree] = useState(false); // code of conduct checkbox
+  const [submitted, setSubmitted] = useState(false); // has the user pressed submit at least once?
 
-  // Errors only show after the first submit, then update live as the user fixes them.
-  const errors = submitted ? validate(form, users) : {};
-  const errorCount = Object.keys(errors).length;
+  // ---------------------------------------------------------------------------
+  // DERIVED VALUES (Lesson 13): worked out every render, not stored in state.
+  // ---------------------------------------------------------------------------
 
-  function setField(field, value) {
-    setForm({ ...form, [field]: value });
+  // Put all the inputs into one object so validate() can check them together.
+  const form = {
+    role: role,
+    name: name,
+    studentId: studentId,
+    email: email,
+    password: password,
+    diploma: diploma,
+    year: year,
+    moduleRows: moduleRows,
+    bio: bio,
+    agree: agree,
+  };
+
+  // Errors only show after the first submit. Before that, use an empty object (no errors).
+  let errors = {};
+  if (submitted) {
+    errors = validate(form, users);
+  }
+  const errorCount = countErrors(errors);
+
+  // ---------------------------------------------------------------------------
+  // EVENT HANDLERS for the tutor's module rows.
+  // The rows are an array in state, so we never change it directly. Each handler
+  // makes a NEW array with map / filter / spread, using the previous state (Lesson 9).
+  // ---------------------------------------------------------------------------
+
+  // Change the module picked in row number `index`.
+  function changeRowCode(index, code) {
+    setModuleRows((prevRows) => prevRows.map((row, i) => (i === index ? { ...row, code: code } : row)));
   }
 
-  function setModuleRow(index, field, value) {
-    const rows = form.modules.map((row, i) => (i === index ? { ...row, [field]: value } : row));
-    setForm({ ...form, modules: rows });
+  // Change the grade picked in row number `index`.
+  function changeRowGrade(index, grade) {
+    setModuleRows((prevRows) => prevRows.map((row, i) => (i === index ? { ...row, grade: grade } : row)));
   }
 
+  // Add an empty row at the end.
   function addModuleRow() {
-    setForm({ ...form, modules: [...form.modules, { code: "", grade: "" }] });
+    setModuleRows((prevRows) => [...prevRows, { code: "", grade: "" }]);
   }
 
+  // Remove row number `index` (keep every row whose position is different).
   function removeModuleRow(index) {
-    setForm({ ...form, modules: form.modules.filter((_, i) => i !== index) });
+    setModuleRows((prevRows) => prevRows.filter((row, i) => i !== index));
   }
 
+  // ---------------------------------------------------------------------------
+  // SUBMIT HANDLER (Lesson 11)
+  // ---------------------------------------------------------------------------
   function handleSubmit(e) {
-    e.preventDefault();
-    setSubmitted(true);
-    if (Object.keys(validate(form, users)).length > 0) return;
+    e.preventDefault(); // stop the browser from reloading the page
+    setSubmitted(true); // from now on, errors are shown
 
+    // Stop here if anything is wrong. The messages appear on the next render.
+    if (countErrors(validate(form, users)) > 0) {
+      return;
+    }
+
+    // Everything is valid: send a clean copy of the details up to App (child-to-parent).
     onRegister({
-      role: form.role,
-      name: form.name.trim(),
-      studentId: form.studentId,
-      email: form.email.trim().toLowerCase(),
-      password: form.password,
-      diploma: form.diploma,
-      year: Number(form.year),
-      modules: form.role === "tutor" ? form.modules : [],
-      bio: form.role === "tutor" ? form.bio.trim() : "",
+      role: role,
+      name: name.trim(),
+      studentId: studentId,
+      email: email.trim().toLowerCase(),
+      password: password,
+      diploma: diploma,
+      year: Number(year), // the <select> gives a string, e.g. "2" -> 2
+      modules: role === "tutor" ? moduleRows : [],
+      bio: role === "tutor" ? bio.trim() : "",
     });
   }
 
-  const roles = [
-    { id: "student", icon: "🎒", title: "Student", text: "Find a senior and book help before your CA." },
-    { id: "tutor", icon: "🧑‍🏫", title: "Tutor", text: "Teach modules you aced. Staff approve you first." },
-  ];
-
+  // ---------------------------------------------------------------------------
+  // WHAT THIS PAGE RENDERS
+  // ---------------------------------------------------------------------------
   return (
     <div className="book-page">
       <div className="page-head">
@@ -113,17 +253,20 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
       </div>
 
       <form className="card" onSubmit={handleSubmit} noValidate>
+        {/* Summary box at the top: "Please fix 3 problems below." */}
         {errorCount > 0 && (
           <div className="form-alert" role="alert">
             Please fix {errorCount} {errorCount === 1 ? "problem" : "problems"} below.
           </div>
         )}
 
+        {/* ----- Step 1: choose Student or Tutor (radio buttons made with map) ----- */}
         <h2 className="card-title">I want to…</h2>
         <div className="role-options" role="radiogroup" aria-label="Account type">
-          {roles.map((r) => (
-            <label key={r.id} className={form.role === r.id ? "role-option active" : "role-option"}>
-              <input type="radio" name="role" value={r.id} checked={form.role === r.id} onChange={() => setField("role", r.id)} />
+          {ROLES.map((r) => (
+            <label key={r.id} className={role === r.id ? "role-option active" : "role-option"}>
+              {/* Controlled radio: checked when it matches the role state */}
+              <input type="radio" name="role" value={r.id} checked={role === r.id} onChange={() => setRole(r.id)} />
               <span className="role-icon" aria-hidden="true">
                 {r.icon}
               </span>
@@ -133,13 +276,21 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           ))}
         </div>
 
+        {/* ----- Step 2: details everyone fills in ----- */}
         <h2 className="card-title" style={{ marginTop: "1.6rem" }}>
           About you
         </h2>
         <div className="form-grid">
           <div className="field">
             <label htmlFor="reg-name">Full name *</label>
-            <input id="reg-name" className={errors.name ? "invalid" : ""} value={form.name} onChange={(e) => setField("name", e.target.value)} placeholder="Alex Tan" />
+            <input
+              id="reg-name"
+              className={errors.name ? "invalid" : ""}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Alex Tan"
+            />
+            {/* The error message only renders when there is one (&& operator) */}
             {errors.name && <span className="error-text">{errors.name}</span>}
           </div>
           <div className="field">
@@ -147,10 +298,11 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
             <input
               id="reg-id"
               className={errors.studentId ? "invalid" : ""}
-              value={form.studentId}
+              value={studentId}
               maxLength={8}
               inputMode="numeric"
-              onChange={(e) => setField("studentId", e.target.value.replace(/\D/g, ""))}
+              // Only digits are kept, so letters typed here simply do not appear.
+              onChange={(e) => setStudentId(onlyDigits(e.target.value))}
               placeholder="24012345"
             />
             {errors.studentId && <span className="error-text">{errors.studentId}</span>}
@@ -159,20 +311,47 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
 
         <div className="field">
           <label htmlFor="reg-email">School email *</label>
-          <input id="reg-email" type="email" className={errors.email ? "invalid" : ""} value={form.email} onChange={(e) => setField("email", e.target.value)} placeholder="24012345@myrp.edu.sg" />
-          {errors.email ? <span className="error-text">{errors.email}</span> : <span className="hint">Reminders and booking updates go here.</span>}
+          <input
+            id="reg-email"
+            type="email"
+            className={errors.email ? "invalid" : ""}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="24012345@myrp.edu.sg"
+          />
+          {/* Ternary: show the error if there is one, otherwise a hint */}
+          {errors.email ? (
+            <span className="error-text">{errors.email}</span>
+          ) : (
+            <span className="hint">Reminders and booking updates go here.</span>
+          )}
         </div>
 
         <div className="field">
           <label htmlFor="reg-password">Password *</label>
-          <input id="reg-password" type="password" className={errors.password ? "invalid" : ""} value={form.password} onChange={(e) => setField("password", e.target.value)} />
-          {errors.password ? <span className="error-text">{errors.password}</span> : <span className="hint">At least 8 characters. You'll use this to log in.</span>}
+          <input
+            id="reg-password"
+            type="password"
+            className={errors.password ? "invalid" : ""}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {errors.password ? (
+            <span className="error-text">{errors.password}</span>
+          ) : (
+            <span className="hint">At least 8 characters. You'll use this to log in.</span>
+          )}
         </div>
 
         <div className="form-grid">
           <div className="field">
             <label htmlFor="reg-diploma">Diploma *</label>
-            <select id="reg-diploma" className={errors.diploma ? "invalid" : ""} value={form.diploma} onChange={(e) => setField("diploma", e.target.value)}>
+            <select
+              id="reg-diploma"
+              className={errors.diploma ? "invalid" : ""}
+              value={diploma}
+              onChange={(e) => setDiploma(e.target.value)}
+            >
               <option value="">-- Select your diploma --</option>
               {DIPLOMAS.map((d) => (
                 <option key={d}>{d}</option>
@@ -182,7 +361,12 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           </div>
           <div className="field">
             <label htmlFor="reg-year">Year of study *</label>
-            <select id="reg-year" className={errors.year ? "invalid" : ""} value={form.year} onChange={(e) => setField("year", e.target.value)}>
+            <select
+              id="reg-year"
+              className={errors.year ? "invalid" : ""}
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+            >
               <option value="">-- Select year --</option>
               <option value="1">Year 1</option>
               <option value="2">Year 2</option>
@@ -192,15 +376,23 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           </div>
         </div>
 
-        {form.role === "tutor" && (
+        {/* ----- Step 3: tutor details (only rendered when "Tutor" is picked) ----- */}
+        {role === "tutor" && (
           <fieldset className="tutor-fields">
             <legend>Tutor details</legend>
 
             <div className="field">
               <span className="label">Modules you can teach *</span>
-              {form.modules.map((row, i) => (
+
+              {/* One row (module dropdown + grade dropdown) per item in moduleRows */}
+              {moduleRows.map((row, i) => (
                 <div key={i} className="module-row">
-                  <select aria-label={`Module ${i + 1}`} className={errors.modules && !row.code ? "invalid" : ""} value={row.code} onChange={(e) => setModuleRow(i, "code", e.target.value)}>
+                  <select
+                    aria-label={`Module ${i + 1}`}
+                    className={errors.modules && !row.code ? "invalid" : ""}
+                    value={row.code}
+                    onChange={(e) => changeRowCode(i, e.target.value)}
+                  >
                     <option value="">-- Select a module --</option>
                     {modules.map((m) => (
                       <option key={m.code} value={m.code}>
@@ -208,21 +400,39 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
                       </option>
                     ))}
                   </select>
-                  <select aria-label={`Grade for module ${i + 1}`} value={row.grade} onChange={(e) => setModuleRow(i, "grade", e.target.value)}>
+                  <select
+                    aria-label={`Grade for module ${i + 1}`}
+                    value={row.grade}
+                    onChange={(e) => changeRowGrade(i, e.target.value)}
+                  >
                     <option value="">Grade</option>
                     {GRADES.map((g) => (
                       <option key={g}>{g}</option>
                     ))}
                   </select>
-                  {form.modules.length > 1 && (
-                    <button type="button" className="btn btn-link danger" onClick={() => removeModuleRow(i)} aria-label={`Remove module ${i + 1}`}>
+
+                  {/* The ✕ button only shows when there is more than one row */}
+                  {moduleRows.length > 1 && (
+                    <button
+                      type="button"
+                      className="btn btn-link danger"
+                      onClick={() => removeModuleRow(i)}
+                      aria-label={`Remove module ${i + 1}`}
+                    >
                       ✕
                     </button>
                   )}
                 </div>
               ))}
-              {errors.modules ? <span className="error-text">{errors.modules}</span> : <span className="hint">You need at least {MIN_TUTOR_GRADE} in a module to teach it.</span>}
-              {form.modules.length < modules.length && (
+
+              {errors.modules ? (
+                <span className="error-text">{errors.modules}</span>
+              ) : (
+                <span className="hint">You need at least {MIN_TUTOR_GRADE} in a module to teach it.</span>
+              )}
+
+              {/* Stop adding rows once every module already has a row */}
+              {moduleRows.length < modules.length && (
                 <button type="button" className="btn btn-ghost btn-sm add-row" onClick={addModuleRow}>
                   + Add another module
                 </button>
@@ -231,11 +441,23 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
 
             <div className="field">
               <label htmlFor="reg-bio">Short bio *</label>
-              <textarea id="reg-bio" rows="3" className={errors.bio ? "invalid" : ""} value={form.bio} onChange={(e) => setField("bio", e.target.value)} placeholder="How do you like to explain things?" />
+              <textarea
+                id="reg-bio"
+                rows="3"
+                className={errors.bio ? "invalid" : ""}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="How do you like to explain things?"
+              />
               <div className="field-footer">
-                {errors.bio ? <span className="error-text">{errors.bio}</span> : <span className="hint">Shown on your tutor card.</span>}
-                <span className={form.bio.length > BIO_MAX ? "char-count over" : "char-count"}>
-                  {form.bio.length}/{BIO_MAX}
+                {errors.bio ? (
+                  <span className="error-text">{errors.bio}</span>
+                ) : (
+                  <span className="hint">Shown on your tutor card.</span>
+                )}
+                {/* Live character counter, red when over the limit */}
+                <span className={bio.length > BIO_MAX ? "char-count over" : "char-count"}>
+                  {bio.length}/{BIO_MAX}
                 </span>
               </div>
             </div>
@@ -244,17 +466,20 @@ function RegisterPage({ users, modules, onRegister, onNavigate }) {
           </fieldset>
         )}
 
+        {/* ----- Code of conduct checkbox (controlled with `checked`) ----- */}
         <label className="checkbox-field agree">
-          <input type="checkbox" checked={form.agree} onChange={(e) => setField("agree", e.target.checked)} /> I agree to be respectful and turn up for sessions I book or accept.
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          {" "}I agree to be respectful and turn up for sessions I book or accept.
         </label>
         {errors.agree && <span className="error-text">{errors.agree}</span>}
 
+        {/* ----- Buttons ----- */}
         <div className="form-actions">
           <button type="button" className="btn btn-ghost" onClick={() => onNavigate("home")}>
             Cancel
           </button>
           <button type="submit" className="btn btn-primary">
-            {form.role === "tutor" ? "Apply as tutor" : "Create account"}
+            {role === "tutor" ? "Apply as tutor" : "Create account"}
           </button>
         </div>
       </form>
