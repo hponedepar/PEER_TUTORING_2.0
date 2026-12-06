@@ -256,9 +256,11 @@ Session status: `Requested` → `Accepted` → `Completed` / `No-show`, or `Canc
 | Part | Endpoints |
 | --- | --- |
 | 1 | `POST /api/login`, `POST /api/users`, `GET /api/tutors`, `GET/PATCH /api/users/:id`, `GET /api/staff/tutors`, `PATCH /api/staff/tutors/:id/status`, `POST /api/tutors/:id/reapply` |
-| 2 | `POST /api/sessions`, `GET /api/messages`, `POST /api/messages`, `PATCH /api/messages/read` |
+| 2 | `POST /api/sessions`, `GET /api/messages`, `POST /api/messages`, `PATCH /api/messages/read`, `POST /api/reminders` (n8n), `POST /api/chatbot/messages` (Botpress) |
 | 3 | `GET /api/sessions/mine`, `PATCH /api/sessions/:id/status` (cancel), `GET /api/reviews`, `POST /api/reviews` |
 | 4 | `PATCH /api/sessions/:id/status`, `GET /api/tutors/:id/slots`, `POST/PUT/DELETE /api/slots`, `GET/POST/PUT/DELETE /api/modules`, `GET/POST/PUT/DELETE /api/assessments` |
+
+Full tables (method, path, purpose, body, response) are in each part's section below. In CA2 the server will check the login token and the user's role on every route, and repeat all the form validation.
 
 ## 11. Design rules
 
@@ -491,8 +493,6 @@ App  (state: sessions, slots, messages, selectedTutorId, selectedChatId)
 | POST | `/api/reminders` | Our backend schedules a reminder (forwards to the n8n webhook) | `{ sessionId, email, sms, timing }` | `201` + `{ reminderId, sendAt }` |
 | POST | `<n8n-url>/webhook/session-reminder` | n8n workflow trigger (called by our backend, not the React app) | `{ sessionId, studentName, studentEmail, tutorName, date, startTime, channels, timing }` | `200` |
 | POST | `/api/chatbot/messages` | Send a message to the PeerTutor Assistant (backend forwards to Botpress) | `{ text }` | `200` + `{ reply, suggestions }` |
-
-Full tables (method, path, purpose, body, response) are in each part's section below. In CA2 the server will check the login token and the user's role on every route, and repeat all the form validation.
 
 ### Individual contribution (Member 2)
 - **Created:** Booking page, Messages page, `SlotPicker`, `CaHint`, `ConversationList`, `ChatBox`, the booking and message handlers in `App.js`, and the Message table.
