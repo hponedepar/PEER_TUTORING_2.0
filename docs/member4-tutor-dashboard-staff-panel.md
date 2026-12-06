@@ -95,7 +95,7 @@ My pages only read `User` (`id`, `name`, `status`, `rejectReason`), to show the 
 
 **Contribution summary:** see section 1.
 
-**Code explanation video (~3 min):** _link_. I explain **`SlotForm`** and how it covers all four CRUD actions for a tutor's free times, and how the data is lifted up to `App.js` and changed with spread, `map` and `filter`.
+**Code explanation video (~3 min):** [Watch my video](https://myrp-my.sharepoint.com/:v:/g/personal/25037384_myrp_edu_sg/IQCA_6EL_BOMSYgZXNLH_FySAQTCEZxyPNyuqpwsOu2d4WY?e=QLd5FN). I explain **`SlotForm`** and how it covers all four CRUD actions for a tutor's free times, and how the data is lifted up to `App.js` and changed with spread, `map` and `filter`.
 
 **Improvements after testing:**
 1. While testing, I found that if I removed a time I was editing, the form stayed stuck in "Save changes" mode for a time that didn't exist anymore. I fixed it in `handleDelete`, so it resets the form first.
