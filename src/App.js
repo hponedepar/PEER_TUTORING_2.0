@@ -9,6 +9,7 @@ import StyleGuidePage from "./pages/StyleGuidePage";
 import TutorDashboardPage from "./pages/TutorDashboardPage";
 import AdminPage from "./pages/AdminPage";
 import MySessionsPage from "./pages/MySessionsPage";
+import CalendarPage from "./pages/CalendarPage";
 
 import {
   TODAY,
@@ -54,6 +55,7 @@ function App() {
   const pages = [
     { id: "home", label: "Home" },
     { id: "mySessions", label: "My Sessions" },
+    { id: "calendar", label: "Calendar" },
     { id: "dashboard", label: "Tutor Dashboard", badge: requestCount },
     { id: "admin", label: "Staff Panel", badge: pendingTutorCount },
     { id: "styles", label: "Style Guide" },
@@ -233,6 +235,18 @@ function App() {
         reviews={reviews}
         onCancel={handleCancelSession}
         onAddReview={handleAddReview}
+      />
+    );
+  } else if (page === "calendar") {
+    content = (
+      <CalendarPage
+        studentUser={studentUser}
+        users={users}
+        tutorProfiles={tutorProfiles}
+        modules={modules}
+        slots={slots}
+        sessions={sessions}
+        assessments={assessments}
       />
     );
   } else {
