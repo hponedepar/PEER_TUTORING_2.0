@@ -26,6 +26,9 @@ import RegisterPage from "./pages/RegisterPage";
 import LoginPage from "./pages/LoginPage";
 import BrowsePage from "./pages/BrowsePage";
 import ProfilePage from "./pages/ProfilePage";
+// Member 2 (Alvin): Booking and Messages
+import BookPage from "./pages/BookPage";
+import MessagesPage from "./pages/MessagesPage";
 
 // Mock data (no backend in CA1). Each array is shaped like a future database table.
 import {
@@ -35,6 +38,7 @@ import {
   initialAssessments,
   initialSlots,
   initialSessions,
+  initialMessages, // Member 2 (Alvin): starter chat messages
 } from "./data/mockData";
 import { AVATAR_COLOURS } from "./data/seedData";
 
@@ -61,6 +65,13 @@ function App() {
   // ----- Part 1: who is logged in, and whose profile is open -----
   const [currentUserId, setCurrentUserId] = useState(null); // null = logged out
   const [viewedUserId, setViewedUserId] = useState(null); // whose profile is open (null = my own)
+
+  // ==================== MEMBER 2 (Alvin) START: state ====================
+  const [messages, setMessages] = useState(initialMessages);
+  // Which tutor the Book page opens with, and which chat the Messages page opens.
+  const [selectedTutorId, setSelectedTutorId] = useState("");
+  const [selectedChatId, setSelectedChatId] = useState("");
+  // ==================== MEMBER 2 (Alvin) END: state ====================
 
   // ---------------------------------------------------------------------------
   // 2. DERIVED VALUES (Lesson 13: derived state)
@@ -96,6 +107,8 @@ function App() {
   // Numbers shown as red badges in the nav bar.
   const requestCount = sessions.filter((s) => s.tutorId === currentUserId && s.status === "Requested").length;
   const pendingTutorCount = tutorProfiles.filter((p) => p.status === "Pending").length;
+  // Member 2 (Alvin): unread messages sent to the logged-in user (for the nav badge)
+  const unreadCount = messages.filter((m) => m.toId === currentUserId && !m.read).length;
 
   // The nav links change with who is logged in (conditional rendering with if statements):
   // logged out → Register + Log in · logged in → My Profile · tutor → Tutor Dashboard · staff → Staff Panel
@@ -104,7 +117,11 @@ function App() {
     { id: "home", label: "Home" },
     { id: "browse", label: "Find a Tutor" },
   ];
+  if (currentUser && currentUser.role === "student") {
+    pages.push({ id: "book", label: "Booking" }); // Member 2 (Alvin): only students can book
+  }
   if (currentUser) {
+    pages.push({ id: "messages", label: "Messages", badge: unreadCount }); // Member 2 (Alvin)
     pages.push({ id: "profile", label: "My Profile" });
   }
   if (isTutor) {
@@ -183,6 +200,7 @@ function App() {
   // Called by the Log out button in the Header.
   function logout() {
     setCurrentUserId(null);
+    setSelectedChatId(""); // Member 2: the open chat belonged to the old user
     navigate("home");
     showToast("You have logged out.", "info");
   }
@@ -302,6 +320,108 @@ function App() {
     showToast("CA date removed.", "info");
   }
 
+  // ==================== MEMBER 2 (Alvin) START: booking + messages handlers ====================
+
+  // Find a user by id with a simple loop. Returns null if not found.
+  function findUser(id) {
+    for (let i = 0; i < users.length; i++) {
+      if (users[i].id === id) return users[i];
+    }
+    return null;
+  }
+
+  // When a chat is clicked: open it AND mark its messages as read, in one go.
+  function handleSelectChat(userId) {
+    setSelectedChatId(userId);
+    markConversationRead(userId);
+  }
+
+  // "Message tutor" button on the Book page: open that chat, mark it read, then go to Messages.
+  function openChat(userId) {
+    setSelectedChatId(userId);
+    markConversationRead(userId);
+    navigate("messages");
+  }
+
+  // POST /api/sessions  { slotId, moduleCode, topic, notes, reminders }
+  // Create a new session with status "Requested" and mark its slot as booked.
+  function bookSession(booking) {
+    let slot = null;
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i].id === booking.slotId) slot = slots[i];
+    }
+
+    // Safety check: someone else may have booked it first.
+    if (slot === null || slot.isBooked) {
+      showToast("Sorry, that slot was just taken. Please pick another one.", "error");
+      return false;
+    }
+
+    // Same fields as the other sessions, so it shows up on the Tutor Dashboard straight away.
+    const newSession = {
+      id: "ses" + Date.now(),
+      studentId: currentUserId,
+      tutorId: booking.tutorId,
+      slotId: slot.id,
+      moduleCode: booking.moduleCode,
+      topic: booking.topic,
+      notes: booking.notes,
+      status: "Requested",
+      cancelReason: "",
+      lastReminderAt: "",
+      reminders: booking.reminders,
+    };
+    setSessions((prevSessions) => [...prevSessions, newSession]);
+
+    // Mark the slot as booked (make a new array instead of changing the old one).
+    const updatedSlots = [];
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i].id === slot.id) {
+        updatedSlots.push({ ...slots[i], isBooked: true });
+      } else {
+        updatedSlots.push(slots[i]);
+      }
+    }
+    setSlots(updatedSlots);
+
+    // Find the tutor's name: tutorId is a profile id, and the profile points to a user.
+    let tutorName = "your tutor";
+    for (let i = 0; i < tutorProfiles.length; i++) {
+      if (tutorProfiles[i].id === booking.tutorId) tutorName = findUser(tutorProfiles[i].userId).name;
+    }
+    showToast("Request sent to " + tutorName + "! You'll be notified when they accept.");
+    return true;
+  }
+
+  // POST /api/messages  { toId, text }
+  function sendMessage(toId, text) {
+    const newMessage = {
+      id: "m" + Date.now(),
+      fromId: currentUserId,
+      toId: toId,
+      text: text,
+      timeLabel: "Just now",
+      read: false,
+    };
+    setMessages((prevMessages) => [...prevMessages, newMessage]);
+  }
+
+  // PATCH /api/messages/read  { fromId }
+  // Mark every message from `otherId` to the current user as read.
+  function markConversationRead(otherId) {
+    const updated = [];
+    for (let i = 0; i < messages.length; i++) {
+      const m = messages[i];
+      if (m.fromId === otherId && m.toId === currentUserId && !m.read) {
+        updated.push({ ...m, read: true });
+      } else {
+        updated.push(m);
+      }
+    }
+    setMessages(updated);
+  }
+  // ==================== MEMBER 2 (Alvin) END: booking + messages handlers ====================
+
   // ---------------------------------------------------------------------------
   // 4. CHOOSE WHICH PAGE TO SHOW
   // JSX cannot hold an if statement, so we use if / else OUTSIDE the JSX and
@@ -337,6 +457,48 @@ function App() {
         onUpdateUser={updateUser}
         onNavigate={navigate}
         onToast={showToast}
+      />
+    );
+  } else if ((page === "book" || page === "messages") && !currentUser) {
+    // Member 2's pages need someone logged in
+    content = (
+      <EmptyState
+        icon="🔒"
+        title="Log in first"
+        message="Log in to book sessions and send messages."
+        actionLabel="Log in"
+        onAction={() => navigate("login")}
+      />
+    );
+  } else if (page === "book") {
+    // Member 2 (Alvin): Booking page
+    content = (
+      <BookPage
+        currentUser={currentUser}
+        users={users}
+        tutorProfiles={tutorProfiles}
+        modules={modules}
+        assessments={assessments}
+        slots={slots}
+        sessions={sessions}
+        selectedTutorId={selectedTutorId}
+        onSelectTutor={setSelectedTutorId}
+        onBook={bookSession}
+        onMessage={openChat}
+        onNavigate={navigate}
+      />
+    );
+  } else if (page === "messages") {
+    // Member 2 (Alvin): Messages page
+    content = (
+      <MessagesPage
+        currentUser={currentUser}
+        users={users}
+        messages={messages}
+        selectedChatId={selectedChatId}
+        onSelectChat={handleSelectChat}
+        onSend={sendMessage}
+        onNavigate={navigate}
       />
     );
   } else if (page === "dashboard" && !isTutor) {
