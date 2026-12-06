@@ -462,6 +462,13 @@ function App() {
       createdAt: TODAY,
     };
     setReviews([...reviews, newReview]);
+
+    // Also add it to the tutor's profile, so their stars on Find a Tutor / Profile update
+    const tutor = users.filter((u) => u.id === session.tutorId)[0];
+    if (tutor) {
+      const profileReview = { by: currentUser.name, rating: rating, text: comment, date: TODAY };
+      updateUser(tutor.id, { reviews: [...tutor.reviews, profileReview] });
+    }
     showToast("Thanks! Your review helps other juniors pick a tutor.");
   }
 

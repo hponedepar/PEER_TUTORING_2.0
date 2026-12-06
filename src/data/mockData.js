@@ -138,7 +138,15 @@ export const initialSlots = [
   { id: "s6", tutorId: "u4", date: "2026-12-05", startTime: "09:00", endTime: "10:30", isBooked: true },
   { id: "s7", tutorId: "u3", date: "2026-11-18", startTime: "11:00", endTime: "12:00", isBooked: true },
 
-  // ==================== MEMBER 2 (Alvin) START: extra open slots s8-s13 =============
+  // ==================== MEMBER 2 (Alvin) START: extra open slots s8-s13 ====================
+  // Added so students can test booking on the Booking page.
+  { id: "s8", tutorId: "u3", date: "2026-12-01", startTime: "14:00", endTime: "15:00", isBooked: false },
+  { id: "s9", tutorId: "u3", date: "2026-12-05", startTime: "13:00", endTime: "14:00", isBooked: false },
+  { id: "s10", tutorId: "u3", date: "2026-12-10", startTime: "15:00", endTime: "16:00", isBooked: false },
+  { id: "s11", tutorId: "u4", date: "2026-12-01", startTime: "09:00", endTime: "10:00", isBooked: false },
+  { id: "s12", tutorId: "u4", date: "2026-12-02", startTime: "15:00", endTime: "16:00", isBooked: false },
+  { id: "s13", tutorId: "u4", date: "2026-12-08", startTime: "10:00", endTime: "11:00", isBooked: false },
+  // ==================== MEMBER 2 (Alvin) END: extra open slots s8-s13 ====================
 
   // Added by Member 3: slots (s14-s16; renumbered so they don't clash with Member 2's s8-s13) for Aisha's past sessions (to test My Sessions + reviews)
   { id: "s14", tutorId: "u4", date: "2026-11-20", startTime: "14:00", endTime: "15:00", isBooked: true },

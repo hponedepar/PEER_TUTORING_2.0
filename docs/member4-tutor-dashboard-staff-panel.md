@@ -13,7 +13,7 @@ I built the **tools for the people who run tutoring**: peer tutors and RP staff.
 | Pages | `src/pages/TutorDashboardPage.js`, `src/pages/AdminPage.js` |
 | Components | `src/components/SlotForm.js`, `CaDateManager.js`, `ModuleManager.js`, `Tabs.js`, `TutorSessionCard.js` |
 | App.js handlers | `changeSession`, `handleAcceptSession`, `handleCompleteSession`, `handleNoShow`, `handleAddSlot`, `handleEditSlot`, `handleDeleteSlot`, `handleAddModule`, `handleEditModule`, `handleDeleteModule`, `handleAddAssessment`, `handleEditAssessment`, `handleDeleteAssessment` |
-| Data | `modules`, `assessments`, `slots` in `src/data/sampleData.js` (plus a few test sessions) |
+| Data | `modules`, `assessments`, `slots` in `src/data/mockData.js` (plus a few test sessions) |
 | Styles | "Add / edit forms and item lists" and "Connected info" sections at the end of `src/index.css` |
 
 ## 2. Features
@@ -33,7 +33,7 @@ I built the **tools for the people who run tutoring**: peer tutors and RP staff.
 | --- | --- |
 | Components with clear jobs | Each form + list is its own component (`SlotForm`, `CaDateManager`, `ModuleManager`); pages only arrange them. `Tabs` is reused by both pages. |
 | Props | `AdminPage` → `ModuleManager` gets `modules`, `onAddModule`, `onEditModule`, `onDeleteModule`. `Tabs` gets `tabs`, `active`, `onChange`. The dashboard passes the action buttons to `TutorSessionCard` as `children`. |
-| State (`useState`) | `activeTab` in each page. Each form has one state per input, plus `error` and `editingId` / `editingCode`. `users`, `tutorProfiles`, `modules`, `assessments`, `slots` and `sessions` are **lifted up** into `App.js`. |
+| State (`useState`) | `activeTab` in each page. Each form has one state per input, plus `error` and `editingId` / `editingCode`. `users`, `modules`, `assessments`, `slots` and `sessions` are **lifted up** into `App.js`. |
 | Form with validation + feedback | `SlotForm`, `CaDateManager`, `ModuleManager`: controlled inputs, `event.preventDefault()`, an if / else-if chain of checks, and an error message under the form. The form clears after a successful add or save. |
 | List from an array of objects | Slots, sessions, CA dates and modules all use `.map()` with a unique `key`. |
 | Create / Update / Delete without changing state directly | Create: `[...slots, slot]` with a `Date.now()` id. Update: `.map()` with spread replaces the one item with the matching id. Delete: `.filter()` keeps every item except that id. |
@@ -44,7 +44,7 @@ I built the **tools for the people who run tutoring**: peer tutors and RP staff.
 ## 4. Component tree (my pages)
 
 ```
-App  (state: users, tutorProfiles, modules, assessments, slots, sessions + Member 4 handlers)
+App  (state: users, modules, assessments, slots, sessions + Member 4 handlers)
 ├── TutorDashboardPage   (activeTab)
 │   ├── Tabs
 │   ├── SlotForm         (date, startTime, endTime, error, editingId)   form + list of my free times
@@ -61,10 +61,10 @@ App  (state: users, tutorProfiles, modules, assessments, slots, sessions + Membe
 | --- | --- |
 | Module | `code` (PK), `name` |
 | Assessment | `id`, `moduleCode` (FK → Module), `title`, `date` |
-| Slot | `id`, `tutorId` (FK → TutorProfile), `date`, `startTime`, `endTime`, `isBooked` |
+| Slot | `id`, `tutorId` (FK → User, the tutor), `date`, `startTime`, `endTime`, `isBooked` |
 | Session (fields I change) | `status` (`Requested` → `Accepted` → `Completed` / `No-show`, or `Cancelled`), `cancelReason` |
 
-Read-only for my pages: `User` (`id`, `name`) and `TutorProfile` (`id`, `userId`), used to show the student's and tutor's names.
+Read-only for my pages: `User` (`id`, `name`, `status`, `rejectReason`), used to show the student's and tutor's names and the tutor's approval status.
 
 ## 6. Planned API endpoints (my part)
 
@@ -89,7 +89,7 @@ Read-only for my pages: `User` (`id`, `name`) and `TutorProfile` (`id`, `userId`
 | Item | Detail |
 | --- | --- |
 | Contribution summary | See section 1. |
-| Code explanation video (~2 min) | _link_ – topic: CRUD logic (add, list, edit and remove free times, CA dates and modules) |
+| Code explanation video (~3 min) | _link_ – topic: CRUD logic (add, list, edit and remove free times, CA dates and modules) |
 | Improvement after testing | Found that removing a row while editing it left the form stuck in "Save changes" mode. Fixed with `handleDelete`, which leaves edit mode first. Also made finished sessions' times leave My free times. |
 | Commit / file reference | _commit hash(es)_ – files in section 1 |
 
