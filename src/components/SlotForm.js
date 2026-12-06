@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TODAY } from "../data/sampleData";
+import { TODAY } from "../data/mockData";
 
 // My free times: form to add or edit a free time, and the list of my times
 function SlotForm({ slots, onAddSlot, onEditSlot, onDeleteSlot }) {

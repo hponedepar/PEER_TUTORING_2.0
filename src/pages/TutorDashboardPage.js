@@ -5,9 +5,8 @@ import TutorSessionCard from "../components/TutorSessionCard";
 
 // Peer tutor's workspace: add free times, reply to requests and mark sessions done
 function TutorDashboardPage({
-  myTutorId,
+  tutorUser,
   users,
-  tutorProfiles,
   modules,
   slots,
   sessions,
@@ -17,6 +16,7 @@ function TutorDashboardPage({
   onAddSlot,
   onEditSlot,
   onDeleteSlot,
+  onNavigate,
 }) {
   // Which tab is open
   const [activeTab, setActiveTab] = useState("freeTimesTab");
@@ -40,9 +40,9 @@ function TutorDashboardPage({
     return slots.filter((s) => s.id === slotId)[0];
   }
 
-  // Logged-in tutor's name (tutor profile -> user)
-  const myProfile = tutorProfiles.filter((t) => t.id === myTutorId)[0];
-  const myName = myProfile ? getUserName(myProfile.userId) : "Unknown";
+  // The logged-in tutor (from Member 1's login): their id and name
+  const myTutorId = tutorUser.id;
+  const myName = tutorUser.name;
 
   // ===== My sessions, with the student's name, module name and date/time added =====
   const mySessions = sessions
@@ -111,6 +111,22 @@ function TutorDashboardPage({
       <p className="dash-welcome">
         👋 Logged in as <strong>{myName}</strong> (peer tutor)
       </p>
+
+      {/* Approval status from Member 1: staff approve or reject tutors in the Staff Panel */}
+      {tutorUser.status === "Pending" && (
+        <p className="notice status-notice">
+          ⏳ Your application is waiting for RP staff to check your grades. You can already add free times below.
+        </p>
+      )}
+      {tutorUser.status === "Rejected" && (
+        <div className="notice status-notice">
+          <strong>❌ Your tutor application was not approved.</strong>
+          {tutorUser.rejectReason && <p>Reason: {tutorUser.rejectReason}</p>}
+          <button className="btn btn-primary btn-sm" onClick={() => onNavigate("profile")}>
+            Apply again from My Profile
+          </button>
+        </div>
+      )}
 
       <Tabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
 
