@@ -486,7 +486,13 @@ App  (state: sessions, slots, messages, selectedTutorId, selectedChatId)
 - **Created:** Booking page, Messages page, `SlotPicker`, `CaHint`, `ConversationList`, `ChatBox`, the booking and message handlers in `App.js`, and the Message table.
 - **Code explanation (video):** _link_
 - **Improvement after feedback/testing:** while testing as different users, I found tutors and staff could still open the Booking page and make bookings, which doesn't fit their role. The Booking nav link is now only added when the logged-in user is a student, and non-students who reach the page see a "Booking is for students" message.
-- **Commit / file reference:** _commit links_
+- **Commit / file reference:**
+  | Feature | Commit | Files |
+  |---|---|---|
+  | Booking and Messages pages, components, handlers, mock data | [0d1ac6d](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/0d1ac6d) | `BookPage.js`, `MessagesPage.js`, `SlotPicker.js`, `CaHint.js`, `ChatBox.js`, `ConversationList.js`, `App.js`, `mockData.js`, `index.css` |
+  | "Booking" rename, topic field, Messages using lesson concepts only, Booking hidden for tutors/staff | [16db351](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/16db351) | `BookPage.js`, `MessagesPage.js`, `ChatBox.js`, `ConversationList.js`, `App.js` |
+  | Comments labelling my sections in shared files | [ff3f092](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/ff3f092) | `App.js`, `Header.js`, `mockData.js`, `index.css` + my files |
+  | Comment clean-up after merging | [5d8174d](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/5d8174d), [690b33b](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/690b33b), [36c5611](https://github.com/hponedepar/PEER_TUTORING_2.0/commit/36c5611) | `BookPage.js`, `CaHint.js`, `MessagesPage.js` |
 
 ---
 
