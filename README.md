@@ -61,7 +61,18 @@ Data is mock data in `src/data/mockData.js`, so every change resets when the pag
 
 Shared by everyone: `App.js` (each member's state and handlers are in a commented section), `index.css` (design system), `Toast`, `StatusBadge`, `Avatar`, `EmptyState`, `Footer`, `HomePage`.
 
-**GitHub Insights:** _add a screenshot of Insights → Contributors (commits per member)._
+**GitHub Insights:** commits per member on `main` ([Insights → Contributors](https://github.com/hponedepar/PEER_TUTORING_2.0/graphs/contributors), merge commits not counted).
+
+| GitHub account | Member |
+| --- | --- |
+| `minthukha02` | 1 – Min Thuka |
+| `linhtutwin2711` | 2 – Lin Htut Win |
+| `Leon-a11y-alt` | 3 – Khaing Khant Zaw |
+| `hponedepar` | 4 – Hpone Depar (repo owner, also merged all branches) |
+| `claude` | AI co-author line on some commits (see AI use acknowledgement) |
+
+![Commits over time](docs/screenshots/insights-contributors-overview.jpg)
+![Commits per member](docs/screenshots/insights-contributors-members.jpg)
 
 ## 5. Features
 
@@ -260,7 +271,43 @@ Full tables (method, path, purpose, body, response) are in each part's section b
 
 ## 12. Screenshots
 
-_Optional: add screenshots of Home, Find a Tutor, Booking, My Sessions, Calendar, Tutor Dashboard and Staff Panel._
+Current frontend state (demo logins from §3). All images are in `docs/screenshots/`.
+
+**Home (shared)**
+
+![Home](docs/screenshots/00-home.jpg)
+
+**Member 1 – Min Thuka: registration, login, profiles, tutor approval**
+
+| Find a Tutor | Register |
+| --- | --- |
+| ![Find a Tutor](docs/screenshots/m1-find-a-tutor.jpg) | ![Register](docs/screenshots/m1-register.jpg) |
+| **Log in** | **My Profile** |
+| ![Log in](docs/screenshots/m1-login.jpg) | ![Profile](docs/screenshots/m1-profile.jpg) |
+| **Staff Panel – Tutors tab** | |
+| ![Staff Panel Tutors](docs/screenshots/m1-staff-tutors.jpg) | |
+
+**Member 2 – Lin Htut Win: booking and messages**
+
+| Booking | Messages |
+| --- | --- |
+| ![Booking](docs/screenshots/m2-booking.jpg) | ![Messages](docs/screenshots/m2-messages.jpg) |
+
+**Member 3 – Khaing Khant Zaw: my sessions, reviews and calendar**
+
+| My Sessions | Review form (validation) |
+| --- | --- |
+| ![My Sessions](docs/screenshots/m3-my-sessions.jpg) | ![Review form](docs/screenshots/m3-review-form.jpg) |
+| **Calendar** | |
+| ![Calendar](docs/screenshots/m3-calendar.jpg) | |
+
+**Member 4 – Hpone Depar: tutor dashboard and staff panel**
+
+| Tutor Dashboard – free times | Tutor Dashboard – requests |
+| --- | --- |
+| ![Tutor Dashboard](docs/screenshots/m4-tutor-dashboard.jpg) | ![Tutor requests](docs/screenshots/m4-tutor-requests.jpg) |
+| **Staff Panel – CA dates** | **Staff Panel – Modules** |
+| ![CA dates](docs/screenshots/m4-staff-ca-dates.jpg) | ![Modules](docs/screenshots/m4-staff-modules.jpg) |
 
 ---
 
